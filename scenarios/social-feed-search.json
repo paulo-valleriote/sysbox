@@ -35,9 +35,7 @@
     "service",
     "cache",
     "database",
-    "queue",
-    "worker",
-    "search"
+    "queue"
   ],
   "design": {
     "components": [
@@ -71,7 +69,7 @@
       },
       {
         "id": "search",
-        "kind": "search",
+        "kind": "service",
         "params": {
           "instances": 2,
           "concurrency": 8,
@@ -160,7 +158,7 @@
     {
       "id": "budget",
       "kind": "cost",
-      "maxPoints": 120
+      "maxPoints": 110
     }
   ],
   "referenceDesign": {
@@ -221,7 +219,7 @@
       },
       {
         "id": "store-writer",
-        "kind": "worker",
+        "kind": "service",
         "params": {
           "instances": 1,
           "concurrency": 4,
@@ -232,7 +230,7 @@
       },
       {
         "id": "indexer",
-        "kind": "worker",
+        "kind": "service",
         "params": {
           "instances": 1,
           "concurrency": 4,
@@ -254,7 +252,7 @@
       },
       {
         "id": "search",
-        "kind": "search",
+        "kind": "service",
         "params": {
           "instances": 2,
           "concurrency": 8,

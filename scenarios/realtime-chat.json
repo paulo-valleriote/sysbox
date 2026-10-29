@@ -27,9 +27,7 @@
     "service",
     "cache",
     "database",
-    "queue",
-    "worker",
-    "secrets"
+    "queue"
   ],
   "design": {
     "components": [
@@ -130,7 +128,7 @@
     {
       "id": "budget",
       "kind": "cost",
-      "maxPoints": 135
+      "maxPoints": 110
     }
   ],
   "referenceDesign": {
@@ -193,7 +191,7 @@
       },
       {
         "id": "pusher",
-        "kind": "worker",
+        "kind": "service",
         "params": {
           "instances": 1,
           "concurrency": 10,
@@ -204,7 +202,7 @@
       },
       {
         "id": "history",
-        "kind": "worker",
+        "kind": "service",
         "params": {
           "instances": 1,
           "concurrency": 12,

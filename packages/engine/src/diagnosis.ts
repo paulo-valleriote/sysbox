@@ -65,7 +65,7 @@ function levers(kind: string, { problem }: Bottleneck, waiting: boolean): Lever[
   const out: Lever[] = ["add-capacity", "autoscale"];
   if (kind === "database") out.push("read-replicas");
   if (kind === "cache") out.push("raise-cache");
-  if (kind === "queue" || kind === "worker") out.push("add-workers");
+  if (kind === "queue") out.push("add-workers");
   if (kind === "service" || kind === "load-balancer") out.push("send-less-work");
   if (problem === "rejecting" && kind !== "queue") out.push("add-queue");
   if (waiting) out.push("shrink-message-queue");

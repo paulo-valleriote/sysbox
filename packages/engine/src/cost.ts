@@ -7,14 +7,8 @@ const UNIT: Record<Exclude<Component["kind"], "client">, { points: number; concu
   cache: { points: 3, concurrency: 64 },
   database: { points: 8, concurrency: 8 },
   queue: { points: 3, concurrency: 64 },
-  worker: { points: 4, concurrency: 2 },
-  cdn: { points: 4, concurrency: 1000 },
-  waf: { points: 3, concurrency: 1000 },
   "api-gateway": { points: 3, concurrency: 500 },
   "object-storage": { points: 2, concurrency: 200 },
-  "external-api": { points: 5, concurrency: 20 },
-  search: { points: 8, concurrency: 8 },
-  secrets: { points: 1, concurrency: 100 },
   "serverless-function": { points: 1, concurrency: 1 },
 };
 

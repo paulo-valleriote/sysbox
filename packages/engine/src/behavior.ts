@@ -67,7 +67,7 @@ export interface Behavior<R extends BehaviorRequest = BehaviorRequest> {
 
 const nothingHeld: Held<never> = { size: 0, capacity: 0, maxDepth: 0, push: () => {}, peek: () => undefined, shift: () => undefined };
 
-/** A Component with nothing special: serves a request, then sends it on. */
+/** A Client: serves a request, then sends it on. */
 class PlainBehavior<R extends BehaviorRequest> implements Behavior<R> {
   readonly laneCount = 1;
   readonly held: Held<R> = nothingHeld;
@@ -82,15 +82,15 @@ class PlainBehavior<R extends BehaviorRequest> implements Behavior<R> {
 export function createBehavior<R extends BehaviorRequest>(component: Component): Behavior<R> {
   switch (component.kind) {
     case "cache":
-    case "cdn":
       return new CacheBehavior<R>(component.params);
     case "database":
       return new DatabaseBehavior<R>(component.params);
     case "queue":
       return new QueueBehavior<R>(component.params);
-    case "waf":
+    case "load-balancer":
+    case "service":
     case "api-gateway":
-    case "external-api":
+    case "object-storage":
       return new LimitedBehavior<R>(component.params.rateLimitRps);
     case "serverless-function":
       return new ServerlessBehavior<R>(component.params);

@@ -8,13 +8,12 @@ export function summaryOf(component: Component): string {
   switch (component.kind) {
     case "cache":
       return `${base}, ${component.params.maxKeys} keys`;
-    case "cdn":
-      return `${base}, ${component.params.maxKeys} keys`;
     case "database":
       return `${base}, ${component.params.readReplicas} replicas`;
-    case "waf":
+    case "load-balancer":
+    case "service":
     case "api-gateway":
-    case "external-api":
+    case "object-storage":
       return component.params.rateLimitRps === undefined ? base : `${base}, limit ${component.params.rateLimitRps}/s`;
     case "queue":
       return `${base}, ${component.params.delivery}`;

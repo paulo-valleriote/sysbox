@@ -5,7 +5,7 @@ import { minimalScenario } from "./fixtures";
 const svc = { meanMs: 5 };
 
 describe("Phase 4 schema", () => {
-  it.each(["cdn", "waf", "api-gateway", "object-storage", "external-api", "search", "secrets", "serverless-function"])(
+  it.each(["api-gateway", "object-storage", "serverless-function"])(
     "accepts a %s component with defaults",
     (kind) => {
       const input = minimalScenario();

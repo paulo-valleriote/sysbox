@@ -78,7 +78,7 @@ const clientParams = z.object({ rps: z.number().nonnegative().max(MAX_TOTAL_RPS)
 const base = { id: z.string().min(1), name: z.string().optional() };
 
 function capacityComponent<K extends string>(kind: K) {
-  return z.object({ ...base, kind: z.literal(kind), params: capacityParams });
+  return z.object({ ...base, kind: z.literal(kind), params: rateLimitedParams });
 }
 
 export const componentSchema = z.discriminatedUnion("kind", [
@@ -88,14 +88,8 @@ export const componentSchema = z.discriminatedUnion("kind", [
   z.object({ ...base, kind: z.literal("cache"), params: cacheParams }),
   z.object({ ...base, kind: z.literal("database"), params: databaseParams }),
   z.object({ ...base, kind: z.literal("queue"), params: queueParams }),
-  capacityComponent("worker"),
-  z.object({ ...base, kind: z.literal("cdn"), params: cacheParams }),
-  z.object({ ...base, kind: z.literal("waf"), params: rateLimitedParams }),
-  z.object({ ...base, kind: z.literal("api-gateway"), params: rateLimitedParams }),
+  capacityComponent("api-gateway"),
   capacityComponent("object-storage"),
-  z.object({ ...base, kind: z.literal("external-api"), params: rateLimitedParams }),
-  capacityComponent("search"),
-  capacityComponent("secrets"),
   z.object({ ...base, kind: z.literal("serverless-function"), params: serverlessParams }),
 ]);
 
@@ -106,14 +100,8 @@ export const componentKindSchema = z.enum([
   "cache",
   "database",
   "queue",
-  "worker",
-  "cdn",
-  "waf",
   "api-gateway",
   "object-storage",
-  "external-api",
-  "search",
-  "secrets",
   "serverless-function",
 ]);
 

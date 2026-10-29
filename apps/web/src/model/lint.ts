@@ -10,7 +10,6 @@ export interface LintWarning {
     | "database-forwards"
     | "cache-without-origin"
     | "queue-without-consumer"
-    | "worker-without-queue"
     | "single-target-balancer";
   level: "warning" | "error";
   message: string;
@@ -29,7 +28,6 @@ export function lintDesign(design: Design, locale: Locale = "en"): LintWarning[]
     outgoing.set(from, [...(outgoing.get(from) ?? []), to]);
     incoming.set(to, [...(incoming.get(to) ?? []), from]);
   }
-  const kindOf = new Map(components.map((c) => [c.id, c.kind]));
   const out = (id: string) => outgoing.get(id) ?? [];
   const nameOf = (id: string) => components.find((c) => c.id === id)?.name ?? id;
 
@@ -92,12 +90,12 @@ export function lintDesign(design: Design, locale: Locale = "en"): LintWarning[]
         message: translate(locale, "lint.databaseForwards", { name: nameOf(c.id) }),
       });
     }
-    if ((c.kind === "cache" || c.kind === "cdn") && targets.length === 0 && feeders.length > 0) {
+    if (c.kind === "cache" && targets.length === 0 && feeders.length > 0) {
       warnings.push({
         code: "cache-without-origin",
         level: "warning",
         componentId: c.id,
-        message: translate(locale, "lint.cacheWithoutOrigin", { kind: c.kind === "cdn" ? "CDN" : "Cache", name: nameOf(c.id) }),
+        message: translate(locale, "lint.cacheWithoutOrigin", { name: nameOf(c.id) }),
       });
     }
     if (c.kind === "queue" && targets.length === 0 && feeders.length > 0) {
@@ -106,14 +104,6 @@ export function lintDesign(design: Design, locale: Locale = "en"): LintWarning[]
         level: "warning",
         componentId: c.id,
         message: translate(locale, "lint.queueWithoutConsumer", { name: nameOf(c.id) }),
-      });
-    }
-    if (c.kind === "worker" && feeders.some((f) => kindOf.get(f) !== "queue")) {
-      warnings.push({
-        code: "worker-without-queue",
-        level: "warning",
-        componentId: c.id,
-        message: translate(locale, "lint.workerWithoutQueue", { name: nameOf(c.id) }),
       });
     }
     if (c.kind === "load-balancer" && targets.length === 1) {

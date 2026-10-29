@@ -73,12 +73,6 @@ describe("lintDesign", () => {
     ).toContain("queue-without-consumer");
   });
 
-  it("flags a worker fed directly instead of through a queue", () => {
-    expect(
-      codes({ components: [client, comp("w", "worker")], edges: [edge("client", "w")] } as DesignInput),
-    ).toContain("worker-without-queue");
-  });
-
   it("flags a load balancer with fewer than two targets", () => {
     expect(
       codes({
@@ -96,9 +90,9 @@ describe("lintDesign", () => {
     expect(warning).toMatchObject({ componentId: "lb", level: "warning", message: expect.stringContaining("load balancer") });
   });
 
-  it("warns about a CDN with no origin behind it", () => {
+  it("warns about a Cache with no origin behind it", () => {
     expect(
-      codes({ components: [client, comp("cdn", "cdn")], edges: [edge("client", "cdn")] } as DesignInput),
+      codes({ components: [client, comp("c", "cache")], edges: [edge("client", "c")] } as DesignInput),
     ).toContain("cache-without-origin");
   });
 });

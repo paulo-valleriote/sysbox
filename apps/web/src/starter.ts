@@ -30,13 +30,7 @@ export const PLAYGROUND_KINDS = [
   "cache",
   "database",
   "queue",
-  "worker",
-  "cdn",
-  "waf",
   "api-gateway",
   "object-storage",
-  "external-api",
-  "search",
-  "secrets",
   "serverless-function",
 ] as const;

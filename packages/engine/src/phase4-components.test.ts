@@ -14,8 +14,8 @@ function chain(rps: number, ...parts: Record<string, unknown>[]): DesignInput {
   };
 }
 
-describe("rate limiting (WAF, API Gateway, External API)", () => {
-  it.each(["waf", "api-gateway", "external-api"])("%s lets only rateLimitRps through", (kind) => {
+describe("rate limiting (Service, API Gateway)", () => {
+  it.each(["service", "api-gateway"])("%s lets only rateLimitRps through", (kind) => {
     const result = simulate(
       chain(
         1000,
@@ -33,7 +33,7 @@ describe("rate limiting (WAF, API Gateway, External API)", () => {
 
   it("passes everything when no limit is set", () => {
     const result = simulate(
-      chain(500, { id: "gate", kind: "waf", params: { concurrency: 1000, serviceTime: exp(1) } }),
+      chain(500, { id: "gate", kind: "api-gateway", params: { concurrency: 1000, serviceTime: exp(1) } }),
       { seed: 1, durationMs: 5000 },
     );
     expect(result.requests.failed).toBe(0);
@@ -62,8 +62,8 @@ describe("Queue delivery", () => {
     components: [
       { id: "client", kind: "client", params: { rps: 100 } },
       { id: "q", kind: "queue", params: { serviceTime: exp(1), concurrency: 8, delivery } },
-      { id: "w1", kind: "worker", params: { serviceTime: exp(5), concurrency: 8, ...workerParams } },
-      { id: "w2", kind: "worker", params: { serviceTime: exp(5), concurrency: 8, ...workerParams } },
+      { id: "w1", kind: "service", params: { serviceTime: exp(5), concurrency: 8, ...workerParams } },
+      { id: "w2", kind: "service", params: { serviceTime: exp(5), concurrency: 8, ...workerParams } },
     ],
     edges: [
       { id: "e0", from: "client", to: "q" },
@@ -126,13 +126,13 @@ describe("Serverless Function", () => {
   });
 });
 
-describe("CDN", () => {
+describe("Cache at the edge", () => {
   it("answers repeated cacheable reads itself", () => {
     const classes: RequestClassInput[] = [{ id: "asset", share: 1, cacheable: true, keyPopularity: { kind: "uniform", keys: 50 } }];
     const result = simulate(
       chain(
         300,
-        { id: "cdn", kind: "cdn", params: { concurrency: 100, serviceTime: exp(1), maxKeys: 100 } },
+        { id: "cdn", kind: "cache", params: { concurrency: 100, serviceTime: exp(1), maxKeys: 100 } },
         { id: "origin", kind: "object-storage", params: { concurrency: 10, serviceTime: exp(30) } },
       ),
       { seed: 1, durationMs: 20_000, requestClasses: classes },

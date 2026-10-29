@@ -191,7 +191,7 @@ function queueToWorker(
     components: [
       { id: "client", kind: "client", params: { rps } },
       { id: "queue", kind: "queue", params: { serviceTime: exp(1), concurrency: 8, ...queueParams } },
-      { id: "worker", kind: "worker", params: { serviceTime: exp(20), ...workerParams } },
+      { id: "worker", kind: "service", params: { serviceTime: exp(20), ...workerParams } },
     ],
     edges: [
       { id: "e1", from: "client", to: "queue" },
@@ -200,7 +200,7 @@ function queueToWorker(
   };
 }
 
-describe("Queue and Worker", () => {
+describe("Queue and its consumer", () => {
   it("acknowledges the producer right away while the worker falls behind", () => {
     // Worker: 1 server x 20ms = 50/s against 100/s arriving.
     const sim = createSimulation(queueToWorker({}, {}, 100), { seed: 1 });
@@ -280,8 +280,8 @@ describe("live Database replicas", () => {
       components: [
         { id: "client", kind: "client", params: { rps: 20 } },
         { id: "queue", kind: "queue", params: { serviceTime: exp(1), concurrency: 8 } },
-        { id: "slow", kind: "worker", params: { serviceTime: { meanMs: 1_000_000, distribution: "exponential" } } },
-        { id: "fast", kind: "worker", params: { serviceTime: exp(5), concurrency: 4 } },
+        { id: "slow", kind: "service", params: { serviceTime: { meanMs: 1_000_000, distribution: "exponential" } } },
+        { id: "fast", kind: "service", params: { serviceTime: exp(5), concurrency: 4 } },
       ],
       edges: [
         { id: "e1", from: "client", to: "queue" },

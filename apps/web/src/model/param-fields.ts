@@ -52,12 +52,12 @@ const CAPACITY: ParamField[] = [
 const RATE_LIMIT = num("rateLimitRps", "rateLimitRps", { optional: true, min: 1, suffix: "req/s" });
 
 const EXTRA: Partial<Record<ComponentKind, ParamField[]>> = {
-  waf: [RATE_LIMIT],
+  "load-balancer": [RATE_LIMIT],
+  service: [RATE_LIMIT],
   "api-gateway": [RATE_LIMIT],
-  "external-api": [RATE_LIMIT],
+  "object-storage": [RATE_LIMIT],
   "serverless-function": [num("coldStartMs", "coldStartMs", { min: 0, suffix: "ms" }), num("idleMs", "idleMs", { min: 1, suffix: "ms" })],
   cache: [num("maxKeys", "maxKeys", { integer: true, min: 1 }), num("ttlMs", "ttlMs", { optional: true, min: 1, suffix: "ms" })],
-  cdn: [num("maxKeys", "maxKeys", { integer: true, min: 1 }), num("ttlMs", "ttlMs", { optional: true, min: 1, suffix: "ms" })],
   database: [num("readReplicas", "readReplicas", { integer: true, min: 0 }), num("replicaLagMs", "replicaLagMs", { min: 0, suffix: "ms" })],
   queue: [
     num("maxMessages", "maxMessages", { integer: true, min: 1 }),

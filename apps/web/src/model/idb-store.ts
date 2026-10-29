@@ -1,3 +1,4 @@
+import { migrateRemovedKinds, type Design } from "@sysbox/schema";
 import type { DesignStore, SavedDesign } from "./autosave";
 
 const DB_NAME = "sysbox";
@@ -39,7 +40,10 @@ async function run<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) =>
 
 /** Keeps the working Design in this browser's IndexedDB; nothing leaves the device. */
 export const indexedDbStore: DesignStore = {
-  load: async () => ((await run("readonly", (s) => s.get(KEY))) as SavedDesign | undefined) ?? null,
+  load: async () => {
+    const saved = (await run("readonly", (s) => s.get(KEY))) as SavedDesign | undefined;
+    return saved === undefined ? null : { ...saved, design: migrateRemovedKinds(saved.design) as Design };
+  },
   save: async (saved) => void (await run("readwrite", (s) => s.put(saved, KEY))),
   clear: async () => void (await run("readwrite", (s) => s.delete(KEY))),
 };

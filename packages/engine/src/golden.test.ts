@@ -32,7 +32,7 @@ const cachedQueue: DesignInput = {
     { id: "client", kind: "client", params: { rps: 800 } },
     { id: "cache", kind: "cache", params: { serviceTime: exp(1), concurrency: 8, maxKeys: 100 } },
     { id: "queue", kind: "queue", params: { mode: "sync", serviceTime: exp(1), concurrency: 8 } },
-    { id: "worker", kind: "worker", params: { serviceTime: exp(20), instances: 2, concurrency: 8 } },
+    { id: "worker", kind: "service", params: { serviceTime: exp(20), instances: 2, concurrency: 8 } },
   ],
   edges: [
     { id: "e1", from: "client", to: "cache" },

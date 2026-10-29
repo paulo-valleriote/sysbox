@@ -1,9 +1,11 @@
-import { designSchema, type Design } from "@sysbox/schema";
+import { designSchema, migrateRemovedKinds, type Design } from "@sysbox/schema";
 import { translate, type Locale } from "../i18n";
 import type { Position } from "./editor";
 
 const FORMAT = "sysbox-design";
-const VERSION = 1;
+const VERSION = 2;
+/** Files of version 1 still open: they differ only in the kinds that were dropped, which `migrateRemovedKinds` replaces. */
+const OLDEST_VERSION = 1;
 
 export type ImportResult =
   | { ok: true; design: Design; positions: Record<string, Position> }
@@ -23,8 +25,8 @@ export function importDesign(text: string, locale: Locale = "en"): ImportResult 
   }
   const { format, version, design, positions } = (file ?? {}) as Record<string, unknown>;
   if (format !== FORMAT) return { ok: false, error: translate(locale, "file.error.format") };
-  if (version !== VERSION) return { ok: false, error: translate(locale, "file.error.version", { version: String(version), current: VERSION }) };
-  const parsed = designSchema.safeParse(design);
+  if (typeof version !== "number" || version < OLDEST_VERSION || version > VERSION) return { ok: false, error: translate(locale, "file.error.version", { version: String(version), current: VERSION }) };
+  const parsed = designSchema.safeParse(migrateRemovedKinds(design));
   if (!parsed.success) {
     const [issue] = parsed.error.issues;
     return { ok: false, error: translate(locale, "file.error.invalid", { detail: [issue!.path.join("."), issue!.message].filter(Boolean).join(" ") }) };

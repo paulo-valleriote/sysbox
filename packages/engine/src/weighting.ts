@@ -46,10 +46,9 @@ export class Weighting {
     if (component.kind === "queue") {
       return { ...component, params: { ...component.params, maxMessages: this.toSimulatedCount(component.params.maxMessages) } };
     }
-    if (component.kind === "waf" || component.kind === "api-gateway" || component.kind === "external-api") {
-      const { rateLimitRps } = component.params;
-      if (rateLimitRps === undefined) return component;
-      return { ...component, params: { ...component.params, rateLimitRps: this.toSimulatedRate(rateLimitRps) } };
+    if ("rateLimitRps" in component.params && component.params.rateLimitRps !== undefined) {
+      const rateLimitRps = this.toSimulatedRate(component.params.rateLimitRps);
+      return { ...component, params: { ...component.params, rateLimitRps } } as Component;
     }
     return component;
   }

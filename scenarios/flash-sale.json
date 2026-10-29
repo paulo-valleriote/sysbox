@@ -20,15 +20,12 @@
     }
   ],
   "availableComponents": [
-    "waf",
-    "cdn",
     "api-gateway",
+    "cache",
     "load-balancer",
     "service",
-    "cache",
     "database",
-    "queue",
-    "worker"
+    "queue"
   ],
   "design": {
     "components": [
@@ -118,7 +115,7 @@
     {
       "id": "budget",
       "kind": "cost",
-      "maxPoints": 150
+      "maxPoints": 170
     }
   ],
   "referenceDesign": {
@@ -132,7 +129,7 @@
       },
       {
         "id": "cdn",
-        "kind": "cdn",
+        "kind": "cache",
         "params": {
           "instances": 1,
           "concurrency": 1000,
@@ -168,7 +165,7 @@
       },
       {
         "id": "worker",
-        "kind": "worker",
+        "kind": "service",
         "params": {
           "instances": 3,
           "concurrency": 8,

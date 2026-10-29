@@ -9,7 +9,7 @@ describe("Tiers", () => {
   it("size a Component around the concurrency its kind is built for: medium is the reference, small half, large double", () => {
     expect(TIERS.map((tier) => tierConcurrency("service", tier))).toEqual([2, 4, 8]);
     expect(TIERS.map((tier) => tierConcurrency("cache", tier))).toEqual([32, 64, 128]);
-    expect(TIERS.map((tier) => tierConcurrency("worker", tier))).toEqual([1, 2, 4]);
+    expect(TIERS.map((tier) => tierConcurrency("api-gateway", tier))).toEqual([250, 500, 1000]);
   });
 
   it("are not offered where half of the reference is not a whole number of slots", () => {

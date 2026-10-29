@@ -125,7 +125,7 @@ O sistema é tátil e confiante onde há ação (primário preenchido, seleção
 - Cor = estado (cool/warm/hot) ou controle (azul), nunca ornamento.
 - Densidade alta: 13px para rótulos e corpo secundário, números sempre tabulares.
 - Profundidade por camadas tonais (fundo vs. painel) e linhas de 1px; sombra só em flutuantes.
-- Cada Component do canvas tem a família pela forma (portão: Client, Load Balancer, API Gateway, WAF, CDN; cilindro: Database, Object Storage, Cache, Search, Secrets; pílula: Queue; retângulo arredondado: Service, Worker, Serverless Function, External API), nunca pela cor; a cor só diz carga.
+- Cada Component do canvas tem a família pela forma (portão: Client, Load Balancer, API Gateway; cilindro: Database, Object Storage, Cache; pílula: Queue; retângulo arredondado: Service, Serverless Function), nunca pela cor; a cor só diz carga.
 - Movimento só quando informa: pulso do relógio, flash de rejeição, preenchimento de medidores.
 
 ## Colors

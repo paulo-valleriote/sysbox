@@ -12,6 +12,7 @@ describe("paramFields", () => {
       "distribution",
       "maxConnections",
       "autoscaleMax",
+      "rateLimitRps",
     ]);
   });
 
@@ -19,7 +20,7 @@ describe("paramFields", () => {
     expect(paramFields("cache").map((f) => f.id)).toEqual(expect.arrayContaining(["maxKeys", "ttlMs"]));
     expect(paramFields("database").map((f) => f.id)).toEqual(expect.arrayContaining(["readReplicas", "replicaLagMs"]));
     expect(paramFields("queue").map((f) => f.id)).toEqual(expect.arrayContaining(["maxMessages", "mode", "delivery"]));
-    expect(paramFields("waf").map((f) => f.id)).toContain("rateLimitRps");
+    expect(paramFields("api-gateway").map((f) => f.id)).toContain("rateLimitRps");
     expect(paramFields("serverless-function").map((f) => f.id)).toEqual(expect.arrayContaining(["coldStartMs", "idleMs"]));
     expect(paramFields("client").map((f) => f.id)).toEqual(["rps"]);
   });

@@ -14,7 +14,7 @@ function lined(
     components: [
       { id: "client", kind: "client", params: { rps: opts.rps ?? 50 } },
       { id: "line", kind: "queue", params: { mode, serviceTime: exp(0.1), concurrency: 100, ...opts.queue } },
-      { id: "worker", kind: "worker", params: { serviceTime: steady(20), concurrency: 4, ...opts.worker } },
+      { id: "worker", kind: "service", params: { serviceTime: steady(20), concurrency: 4, ...opts.worker } },
     ],
     edges: [
       { id: "e0", from: "client", to: "line", ...opts.edge },
@@ -81,8 +81,8 @@ describe("sync Queue", () => {
       components: [
         { id: "client", kind: "client", params: { rps: 50 } },
         { id: "line", kind: "queue", params: { mode: "sync", delivery: "fan-out", serviceTime: exp(0.1), concurrency: 100 } },
-        { id: "a", kind: "worker", params: { serviceTime: steady(20), concurrency: 4 } },
-        { id: "b", kind: "worker", params: { serviceTime: steady(20), concurrency: 4 } },
+        { id: "a", kind: "service", params: { serviceTime: steady(20), concurrency: 4 } },
+        { id: "b", kind: "service", params: { serviceTime: steady(20), concurrency: 4 } },
       ],
       edges: [
         { id: "e0", from: "client", to: "line" },
