@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from "react";
+import { useEffect, useReducer, useRef, type CSSProperties } from "react";
 import type { MessageKey } from "../i18n";
 import { errorSeverity, formatClock, formatPressure, totalRate } from "../model/run-bar";
 import type { SimulationControls } from "../sim/use-simulation";
@@ -95,6 +95,7 @@ export function RunBar({ sim, trafficId, onTraffic, onReset, totalRps, onScenari
               step={0.1}
               value={sim.pressure}
               aria-valuetext={`${formatPressure(sim.pressure)} = ${totalRate(totalRps, sim.pressure)} req/s`}
+              style={{ "--v": sim.pressure * 10 } as CSSProperties}
               onChange={(event) => sim.setPressure(Number(event.target.value))}
             />
           </div>
@@ -133,7 +134,7 @@ export function RunBar({ sim, trafficId, onTraffic, onReset, totalRps, onScenari
       </div>
 
       <dl className="totals" aria-label={t("runbar.totals")}>
-        <div className="has-tip"><dt>{t("runbar.p99.label")} <span className="window">({t("runbar.p99.window")})</span><InfoTip help={t("runbar.p99.help")} /></dt><dd>{shown ? `${Math.round(shown.window.latencyMs.p99)} ms` : "-"}</dd></div>
+        <div className="has-tip"><dt>{t("runbar.p99.label")} <span className="window">({t("runbar.p99.window")})</span><InfoTip help={t("runbar.p99.help")} /></dt><dd>{shown ? <>{Math.round(shown.window.latencyMs.p99)}<span className="unit">ms</span></> : "-"}</dd></div>
         <div><dt>{t("runbar.done")}</dt><dd>{shown ? <>{Math.round(shown.window.rps)}<span className="unit">req/s</span></> : "-"}</dd></div>
         <div><dt>{t("runbar.errors")}</dt><dd className={errors && errors !== "ok" ? errors : undefined}>{shown ? `${(shown.window.errorRate * 100).toFixed(1)}%` : "-"}</dd></div>
       </dl>

@@ -17,6 +17,9 @@ const subscribeReduced = (notify: () => void) => {
 };
 const prefersReducedMotion = () => window.matchMedia?.(REDUCED).matches ?? false;
 
+/** A request is a slanted bar, like the stage on the Home screen; the slant sits on the rect so the motion path stays straight. */
+const PARTICLE = { x: -8, y: -3.5, width: 16, height: 7, transform: "skewX(-24)" } as const;
+
 export type SimFlowEdge = Edge<{ label?: string }, "sim">;
 
 
@@ -32,12 +35,15 @@ export function SimEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition
         .map((p) =>
           reduced ? (
             // Reduced motion: the request does not travel; it shows at the edge's midpoint, still carrying its outcome color.
-            <circle key={`${p.request}-${p.since}`} cx={labelX} cy={labelY} r={4} className={p.failed ? "particle still failed" : "particle still"} aria-hidden />
+            <g key={`${p.request}-${p.since}`} transform={`translate(${labelX} ${labelY})`} aria-hidden>
+              <rect {...PARTICLE} className={p.failed ? "particle still failed" : "particle still"} />
+            </g>
           ) : (
             // fill="freeze" leaves the particle at the end of the edge, resting at the component.
-            <circle key={`${p.request}-${p.since}`} r={4} className={p.failed ? "particle failed" : "particle"} aria-hidden>
+            <g key={`${p.request}-${p.since}`} aria-hidden>
               <animateMotion ref={startAnimation} begin="indefinite" dur={`${p.travelMs / 1000}s`} path={path} fill="freeze" />
-            </circle>
+              <rect {...PARTICLE} className={p.failed ? "particle failed" : "particle"} />
+            </g>
           ),
         )}
       {data?.label && (

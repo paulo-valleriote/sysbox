@@ -1,13 +1,14 @@
 import type { Objective, Scenario } from "@sysbox/schema";
 import type { LatencyBreakdown, ObjectiveResult } from "@sysbox/engine";
 import { objectiveState } from "../model/objective-state";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { formatDuration, formatObjectiveActual, formatObjectiveLimit, formatObjectiveValue, liveStatus, objectiveLimit, whereTheTimeWent } from "../model/evaluation";
 import { formatClock } from "../model/run-bar";
 import { expectedTraffic } from "../model/expected-traffic";
 import { describeTimeline } from "../model/timeline-events";
 import { usePrefs } from "../prefs";
 import type { EvaluationControls } from "../sim/use-evaluation";
+import { DesignMap } from "./DesignMap";
 import { InfoTip } from "./InfoTip";
 import { ResetControl } from "./ResetControl";
 
@@ -66,6 +67,13 @@ export interface LiveRun {
   objectives: ObjectiveResult[];
 }
 
+/** Seconds between the ruler's ticks: the smallest round step that keeps the ruler under about two dozen marks. */
+const TICK_STEPS_S = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
+function tickCount(durationMs: number): number {
+  const step = TICK_STEPS_S.find((s) => durationMs / 1000 / s <= 24) ?? TICK_STEPS_S[TICK_STEPS_S.length - 1]!;
+  return Math.max(1, Math.round(durationMs / 1000 / step));
+}
+
 function TimelineStrip({ scenario, now }: { scenario: Scenario; now: number }) {
   const { t } = usePrefs();
   const { durationMs } = scenario.timeline;
@@ -74,6 +82,7 @@ function TimelineStrip({ scenario, now }: { scenario: Scenario; now: number }) {
     <>
       <div
         className="timeline"
+        style={{ "--ticks": tickCount(durationMs) } as CSSProperties}
         role="progressbar"
         aria-label={t("scenario.timeline.progress")}
         aria-valuemin={0}
@@ -165,6 +174,7 @@ export function ScenarioPanel({ scenario, live, evaluation, onReset, onSelect }:
 
       {report?.status === "done" && report.diagnosis.bottleneck !== null && (
         <div className="diagnosis">
+          <span className="diagnosis-flag" aria-hidden>{t("node.bottleneck")}</span>
           <p><strong>{t(`scenario.bottleneck.${report.diagnosis.bottleneck.problem}`, { component: report.diagnosis.bottleneck.component })}</strong></p>
           {onSelect !== undefined && (
             <button type="button" onClick={() => onSelect(report.diagnosis.bottleneck!.component)}>
@@ -192,6 +202,7 @@ export function ScenarioPanel({ scenario, live, evaluation, onReset, onSelect }:
 
       <details className="scenario-section" open={briefOpen} onToggle={(event) => setBriefOpen(event.currentTarget.open)}>
         <summary>{t("scenario.brief")}</summary>
+        <DesignMap design={scenario.design} />
         <p>{scenario.description}</p>
       </details>
 
@@ -217,21 +228,17 @@ export function ScenarioPanel({ scenario, live, evaluation, onReset, onSelect }:
                 </span>
                 {result !== undefined && (
                   <span className="objective-result">
-                    {formatObjectiveLimit(result)} · {t("scenario.actual", { value: formatObjectiveActual(result) })} ·{" "}
-                    <strong>{t(result.passed ? "scenario.result.pass" : "scenario.result.fail")}</strong>
+                    {formatObjectiveLimit(result)} · {t("scenario.actual", { value: formatObjectiveActual(result) })}
                   </span>
                 )}
+                {result !== undefined && <strong className="objective-state">{t(result.passed ? "scenario.result.pass" : "scenario.result.fail")}</strong>}
                 {measured !== undefined && (
                   <span className="objective-result">
                     {formatObjectiveLimit(measured)} ·{" "}
                     {status === "pending" ? t("scenario.live.pending") : t(finished ? "scenario.actual" : "scenario.live.sofar", { value: formatObjectiveActual(measured) })}
-                    {(status === "within" || status === "over") && (
-                      <>
-                        {" "}· <strong>{t(status === "within" ? "scenario.live.within" : "scenario.live.over")}</strong>
-                      </>
-                    )}
                   </span>
                 )}
+                {(status === "within" || status === "over") && <strong className="objective-state">{t(status === "within" ? "scenario.live.within" : "scenario.live.over")}</strong>}
                 {breakdown !== undefined && breakdown.requests > 0 && <Breakdown breakdown={breakdown} limit={objectiveLimit(objective)} />}
               </li>
             );

@@ -1,6 +1,7 @@
 import type { Scenario } from "@sysbox/schema";
 import { ReactFlowProvider } from "@xyflow/react";
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { AppNav, PrefsMenu, type View } from "./components/AppMenu";
 import { CanvasPane } from "./components/CanvasPane";
 import { Home } from "./components/Home";
@@ -26,6 +27,7 @@ import { useSimulation } from "./sim/use-simulation";
 import { PLAYGROUND_KINDS, STARTER_DESIGN } from "./starter";
 import { localizeScenario } from "./scenario-text";
 import { TRAFFIC_PRESETS } from "./traffic";
+import { transitionScreen } from "./view-transition";
 
 function isTypingTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName));
@@ -185,6 +187,9 @@ export function App() {
     },
   };
 
+  /** From the Home stage the Design morphs into the canvas. */
+  const enterPlayground = () => transitionScreen(() => setView("playground"), flushSync);
+
   const nav = <AppNav view={view} onView={setView} scenarioTitle={scenario === null ? null : localizeScenario(scenario, locale).title} />;
 
   if (view === "home") {
@@ -199,8 +204,8 @@ export function App() {
         <Home
           scenarios={BUNDLED_SCENARIOS}
           canContinue={hasSaved}
-          onQuickStart={() => setView("playground")}
-          onContinue={() => setView("playground")}
+          onQuickStart={enterPlayground}
+          onContinue={enterPlayground}
           onOpen={openScenario}
           onCreate={() => setView("create")}
         />

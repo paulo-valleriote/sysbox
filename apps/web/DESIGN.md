@@ -16,7 +16,9 @@ colors:
   warm-amber-text: "#1c2128"
   warn-wash: "#fff4d6"
   error-wash: "#fde3e3"
+  stage-paper: "#eceff3"
   bench-night: "#12151a"
+  stage-night: "#0b0d11"
   panel-night: "#1b2027"
   ink-night: "#e6e9ee"
   ink-muted-night: "#9aa4b2"
@@ -141,7 +143,8 @@ Paleta fria e contida, azul único de acento, três cores de estado.
 - **Hot Red** (#c42a2a / #ff6b6b): falha, Objective reprovado, ação destrutiva, request falho.
 
 ### Neutral
-- **Bench Paper** (#f6f7f9 / #12151a): fundo do app, do canvas e dos campos.
+- **Bench Paper** (#f6f7f9 / #12151a): fundo do app e dos campos.
+- **Stage** (#eceff3 / #0b0d11, `--stage`): fundo do canvas, um degrau abaixo da bancada; segue o tema, nunca é escuro à força. Os nós (Panel) e a faixa de Signal Blue do Client se destacam nele.
 - **Panel White** (#ffffff / #1b2027): barras, painéis, cartões, botões.
 - **Ink** (#1c2128 / #e6e9ee): texto principal.
 - **Ink Muted** (#5d6673 / #9aa4b2): rótulos, dicas, unidades.
@@ -149,7 +152,7 @@ Paleta fria e contida, azul único de acento, três cores de estado.
 - **Warn Wash** (#fff4d6 / #3b3115) e **Error Wash** (#fde3e3 / #432020): fundos de lint e avisos.
 
 ### Component shapes
-A forma diz a família do Component (o rótulo em caixa-alta diz o tipo); a cor só diz carga (cool, warm, hot). O cartão não tem cor de categoria: a borda é Hairline e passa a Warm ou Hot conforme a carga. Depois de uma Evaluation, o Component apontado como gargalo ganha borda Hot e a etiqueta "bottleneck" no topo (cor mais texto), e escreve a causa no próprio nó: "waiting X" e "service Y" (tempo que as requisições lentas passaram na fila e sendo atendidas).
+O Client é um campo chapado de Signal Blue (texto `accent-text`), como na Home: é de onde a Pressure nasce. A forma diz a família do Component (o rótulo em caixa-alta diz o tipo); a cor só diz carga (cool, warm, hot). O cartão não tem cor de categoria: a borda é Hairline e passa a Warm ou Hot conforme a carga. Depois de uma Evaluation, o Component apontado como gargalo ganha borda Hot e a etiqueta "bottleneck" no topo (cor mais texto), e escreve a causa no próprio nó: "waiting X" e "service Y" (tempo que as requisições lentas passaram na fila e sendo atendidas).
 
 ### Named Rules
 **The State-Only Color Rule.** Verde, âmbar e vermelho aparecem só para dizer algo sobre o estado da simulação. Nunca como decoração de categoria.
@@ -169,7 +172,8 @@ A forma diz a família do Component (o rótulo em caixa-alta diz o tipo); a cor 
 - **Headline** (700, 20px, 1.2): título de telas internas (criar cenário); valores grandes (totais da barra e visão geral do cenário) usam 22px/700.
 - **Title** (600, 15–16px): títulos de seção, de cartão de cenário e nome do Component.
 - **Body** (400, 14px, 1.4): texto base. Texto corrido limitado a ~68ch.
-- **Label** (400, 13px, 0.04em, caixa-alta nos `h4`/`dt` de totais): rótulos, dicas, unidades, métricas.
+- **Label** (400, 13px, 0.06em, **itálico** e caixa-alta nos `h4`, no tipo do nó, nos `dt` de totais e nos títulos da paleta): rótulos, dicas, unidades, métricas. Dados de nó e estados de Objective também em itálico.
+- **Instrument** (800, 28px, 1.05, -0.03em, tabulares): os três totais da barra de execução (P99, vazão, erros), com a unidade em 13px itálico. O relógio usa 20px/800 e o título do cenário 22px/800. É a escala de leitura de instrumento; os 88px continuam só da Home.
 
 ### Named Rules
 **The Tabular Numbers Rule.** Todo número que muda ao vivo usa `font-variant-numeric: tabular-nums`.
@@ -200,7 +204,7 @@ Cantos suaves e curtos: 6px em botões, campos e itens; 8px em cartões, popover
 Tátil e confiante onde se age, quieto onde se lê.
 
 ### Buttons
-- **Shape:** 6px, borda 1px Hairline, padding 6px 12px.
+- **Shape:** 6px, borda 1px Hairline, padding 6px 12px. A ação primária da tela (Play no Playground, Evaluate no Scenario, inclusive o da faixa de Objectives) leva a silhueta de portão: `20px 6px 6px 20px`, peso 700.
 - **Default:** Panel White; hover só troca a borda para Signal Blue.
 - **Primary:** Signal Blue cheio, texto de contraste, largura mínima 72px.
 - **Danger:** Hot Red cheio (confirmações destrutivas).
@@ -216,16 +220,22 @@ Tátil e confiante onde se age, quieto onde se lê.
 Forma por família (portão com 28px à esquerda e 8px à direita, retângulo de 8px, pílula ou cilindro), Panel White, borda de 2px, sombra de repouso. Uma régua de 1px em Ink Muted (marcas a 25, 50 e 75%) na borda direita faz do preenchimento um medidor. Tipo em caixa-alta 13px, nome 16px/600, `×N` das instâncias; a carga preenche a própria forma por baixo (cool/warm/hot) e "N% busy" só aparece em warm/hot. Fila e rejeitadas são etiquetas na borda, só acima de 0; badge circular no canto para avisos e erros. Selecionado: contorno azul 2px; origem de conexão: contorno tracejado.
 
 ### Navegação
-Abas verticais no menu lateral: item selecionado com tinta azul 16% e filete interno de 3px à esquerda. Abas do inspetor: sublinhado de 2px em azul, um só tab stop com setas, Home e End movendo e selecionando. Itens da paleta levam um glifo pequeno da forma do Component.
+Abas verticais no menu lateral: a tela atual é um campo cheio de Signal Blue (texto `accent-text`, peso 700) na silhueta de portão `18px 6px 6px 18px`. Abaixo de 900px a fila rolável usa o mesmo preenchimento. Abas do inspetor: sublinhado de 2px em azul, um só tab stop com setas, Home e End movendo e selecionando. Itens da paleta levam um glifo pequeno da forma do Component.
 
 ### Info tip
 Um "i" em itálico serifado dentro de um círculo de 18px (borda 1px, Ink Muted), ao lado de um rótulo ou Objective; abre a explicação como texto na linha seguinte (Escape fecha). Na barra de execução o texto abre como painel flutuante (Panel White, 8px, Popover shadow) para não engordar a barra. A área de toque cresce além do círculo (5px, 15px em ponteiro grosso).
 
+### Run bar
+Instrumentos, não botões soltos: o relógio e os totais em escala de leitura (Instrument). A Pressure é lida numa régua: marcas a cada décimo, trilho em Hairline e preenchimento em Signal Blue até o polegar (círculo com aro, como os handles do canvas). A régua só existe onde algo é medido (Pressure e Timeline); as bordas das regiões e do canvas não levam réguas.
+
+### Canvas
+O canvas é o Stage com grade de pontos discreta. Conexões em Signal Blue a 70%, 2.5px, com handles redondos de 16px (aro na cor do Stage) e setas; cada request é uma barra inclinada (16×7px, skew -24°), como no palco da Home, em Particle, ou em Hot se falhou. O tipo do nó é itálico caixa-alta 0.06em, o nome 17px/700 e o dado (rps, busy) itálico. Na transição Home → Playground (botão "Start now" ou "Continue") o Client, o Service e o Database do palco viram os do canvas via View Transitions (`view-transition-name` só enquanto `html[data-vt]`); sem a API ou com `prefers-reduced-motion`, a troca é direta.
+
 ### Scenario panel
-O cabeçalho (título, Evaluate, Restart scenario e o resultado em uma linha) fica fixo no topo do painel; Evaluate é o único botão primário numa Scenario (Play fica neutro). O Diagnosis (gargalo com botão "Select", e até 3 formas de aliviar; o resto fica em "N more ways") vem logo abaixo, antes das seções. Seções: Problem statement, Objectives e Follow-ups abertas; Expected traffic fechada, por ser referência. O Problem statement se recolhe sozinho no primeiro Play ou Evaluate e reabre ao reiniciar. No Diagnosis, o detalhamento do atraso é uma lista de linhas com barra de 6px em Hot (largura proporcional à média) e o total tabular à direita. Evaluate pausa a execução ao vivo: o relatório vale para a Timeline inteira. Uma Scenario abre a 5× (o Timeline dura minutos); o Playground, a 0.5×. Abaixo de 900px o cabeçalho deixa de ser fixo.
+O cabeçalho (título, Evaluate, Restart scenario e o resultado em uma linha) fica fixo no topo do painel; Evaluate é o único botão primário numa Scenario (Play fica neutro). O Diagnosis (gargalo com botão "Select", e até 3 formas de aliviar; o resto fica em "N more ways") vem logo abaixo, antes das seções. Seções: Problem statement, Objectives e Follow-ups abertas; Expected traffic fechada, por ser referência. O Problem statement se recolhe sozinho no primeiro Play ou Evaluate e reabre ao reiniciar. O Problem statement abre com o `DesignMap` do Design inicial (banco escuro com réguas, 112px) acima do texto, e se recolhe junto com ele. O resultado da Evaluation vem em 22px/800 itálico. O Diagnosis ganha borda de 2px em Hot e a etiqueta "bottleneck" pendurada no topo, a mesma do nó. Cada Objective é uma linha: nome, depois a palavra de estado em itálico caixa-alta (MET, NOT MET, within the limit...) seguida do valor, mantendo a faixa de 4px. A Timeline é uma régua de 30px: marcas pequenas a intervalos redondos, trilho de 6px (preenchimento azul até o relógio) e cada evento em pé na régua com um handle redondo no topo; a lista abaixo marca com handle cheio (alcançado) ou vazio (futuro). No Diagnosis, o detalhamento do atraso é uma lista de linhas com barra de 6px em Hot (largura proporcional à média) e o total tabular à direita. Evaluate pausa a execução ao vivo: o relatório vale para a Timeline inteira. Uma Scenario abre a 5× (o Timeline dura minutos); o Playground, a 0.5×. Abaixo de 900px o cabeçalho deixa de ser fixo.
 
 ### Objective strip
-Faixa sob a barra de execução, só em Scenario: um chip por Objective (nome, limite e o estado em palavras: cumprido, não cumprido, dentro/acima do limite, a medir), com borda 1px em Cool, Hot ou Hairline. Mantém a meta à vista enquanto o Design roda. Abaixo de 900px ela leva também o botão Evaluate (o do painel some), porque o painel fica muito abaixo do canvas.
+Faixa sob a barra de execução, só em Scenario: um chip (canto de portão 14px/4px) por Objective (nome, limite e o estado em palavras: cumprido, não cumprido, dentro/acima do limite, a medir), com borda 1px em Cool, Hot ou Hairline. Mantém a meta à vista enquanto o Design roda. Abaixo de 900px ela leva também o botão Evaluate (o do painel some), porque o painel fica muito abaixo do canvas.
 
 ### Stage notices
 Pilha no topo do canvas, uma região `role="status"` sempre presente: conexão em andamento (azul), pausa com o motivo e "Resume", e a sugestão de Pressure do Playground ("Try 8×", dispensável, lembrada em `localStorage`). Avisos flutuantes usam Panel White com Popover shadow.

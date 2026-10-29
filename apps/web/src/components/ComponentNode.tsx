@@ -51,7 +51,7 @@ export function ComponentNode({ data, selected }: NodeProps<ComponentFlowNode>) 
       {component.kind !== "client" && <Handle type="target" position={Position.Left} />}
       {bottleneck === component.id && <span className="node-flag">{t("node.bottleneck")}</span>}
       {lastReject && <span key={lastReject.id} className={`reject-flash flash-${shapeOf(component.kind)}`} aria-hidden />}
-      <div className={`node-shape shape-${shapeOf(component.kind)} ${hasMeter ? `${load} metered` : ""}`} data-shape={shapeOf(component.kind)}>
+      <div className={`node-shape shape-${shapeOf(component.kind)} ${hasMeter ? `${load} metered` : "origin"}`} data-shape={shapeOf(component.kind)} data-node={component.id}>
         {hasMeter && (
           <div
             className="node-fill"

@@ -42,7 +42,7 @@ describe("WCAG contrast of text tokens (AA, 4.5:1)", () => {
 
   for (const [name, t] of Object.entries(themes)) {
     describe(name, () => {
-      for (const surface of ["bg", "panel"]) {
+      for (const surface of ["bg", "panel", "stage"]) {
         for (const text of ["text", "muted", "accent", "cool", "hot"]) {
           it(`${text} on ${surface}`, () => {
             expect(contrast(t[text]!, t[surface]!)).toBeGreaterThanOrEqual(4.5);
