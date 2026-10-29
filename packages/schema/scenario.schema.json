@@ -193,12 +193,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -223,11 +217,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -305,12 +294,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -335,11 +318,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -417,12 +395,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -447,11 +419,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -539,12 +506,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -569,11 +530,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -662,12 +618,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -692,11 +642,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -738,6 +683,14 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 9007199254740991
+                      },
+                      "mode": {
+                        "default": "async",
+                        "type": "string",
+                        "enum": [
+                          "sync",
+                          "async"
+                        ]
                       },
                       "delivery": {
                         "default": "pull",
@@ -789,12 +742,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -819,11 +766,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -901,12 +843,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -931,11 +867,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -1023,12 +954,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -1053,11 +978,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -1139,12 +1059,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -1169,11 +1083,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -1255,12 +1164,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -1285,11 +1188,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -1367,12 +1265,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -1397,11 +1289,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -1483,12 +1370,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -1513,11 +1394,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -1595,12 +1471,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -1625,11 +1495,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -1707,12 +1572,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -1737,11 +1596,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -2464,12 +2318,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -2494,11 +2342,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -2576,12 +2419,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -2606,11 +2443,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -2688,12 +2520,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -2718,11 +2544,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -2810,12 +2631,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -2840,11 +2655,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -2933,12 +2743,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -2963,11 +2767,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -3009,6 +2808,14 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 9007199254740991
+                      },
+                      "mode": {
+                        "default": "async",
+                        "type": "string",
+                        "enum": [
+                          "sync",
+                          "async"
+                        ]
                       },
                       "delivery": {
                         "default": "pull",
@@ -3060,12 +2867,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -3090,11 +2891,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -3172,12 +2968,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -3202,11 +2992,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -3294,12 +3079,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -3324,11 +3103,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -3410,12 +3184,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -3440,11 +3208,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -3526,12 +3289,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -3556,11 +3313,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -3638,12 +3390,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -3668,11 +3414,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -3754,12 +3495,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -3784,11 +3519,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -3866,12 +3596,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -3896,11 +3620,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",
@@ -3978,12 +3697,6 @@
                         "minimum": 1,
                         "maximum": 9007199254740991
                       },
-                      "queueCapacity": {
-                        "default": 1000,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "serviceTime": {
                         "type": "object",
                         "properties": {
@@ -4008,11 +3721,6 @@
                         "required": [
                           "meanMs"
                         ]
-                      },
-                      "shedQueueRatio": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 1
                       },
                       "autoscale": {
                         "type": "object",

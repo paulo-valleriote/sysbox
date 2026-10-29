@@ -6,8 +6,8 @@ const exp = (meanMs: number) => ({ meanMs, distribution: "exponential" as const 
 const design: DesignInput = {
   components: [
     { id: "client", kind: "client", params: { rps: 12_000 } },
-    { id: "api", kind: "service", params: { instances: 100, concurrency: 20, queueCapacity: 5000, serviceTime: exp(5) } },
-    { id: "db", kind: "database", params: { instances: 1, concurrency: 400, queueCapacity: 5000, serviceTime: exp(2) } },
+    { id: "api", kind: "service", params: { instances: 100, concurrency: 20, serviceTime: exp(5) } },
+    { id: "db", kind: "database", params: { instances: 1, concurrency: 400, serviceTime: exp(2) } },
   ],
   edges: [
     { id: "e1", from: "client", to: "api" },

@@ -24,6 +24,14 @@ _Avoid_: Diagram, architecture, solution
 A draggable building block of a Design (e.g. Load Balancer, Cache, Database) that abstracts a real-world technology into a configurable behavior model.
 _Avoid_: Node, service (reserved for the Service component), box
 
+**Queue**:
+The only Component where requests wait. Any other Component that is fully busy turns requests away instead of holding them, so a buffer in front of a Component is something the learner places in the Design. Either synchronous (the caller waits in line, so the wait counts in Latency, and a message whose caller already timed out is dropped) or asynchronous (the producer is acknowledged at once and consumers take messages later). Behaves the same in the Playground and in a Scenario.
+_Avoid_: Buffer, backlog, waiting room
+
+**Autoscaling**:
+A Component's ability to add and remove instances by itself to follow load, within a minimum and maximum the learner sets. The instance count shown while running is the current one, not the configured one.
+_Avoid_: Auto-scaling, elasticity
+
 **Tier**:
 A named size preset (small / medium / large) for how many requests each instance of a Component serves at once: medium is what that kind of Component is built for, small half and large double. A Component whose size matches no Tier is Custom. Not offered where half of the reference would not be a whole number (Serverless Function).
 _Avoid_: Instance type, size, flavor

@@ -6,7 +6,7 @@ export interface ServerlessParams {
   idleMs: number;
 }
 
-const nothingHeld: Held<never> = { size: 0, capacity: 0, maxDepth: 0, peek: () => undefined, shift: () => undefined };
+const nothingHeld: Held<never> = { size: 0, capacity: 0, maxDepth: 0, push: () => {}, peek: () => undefined, shift: () => undefined };
 
 /**
  * Containers start cold: a request that needs one more container than are warm waits for the

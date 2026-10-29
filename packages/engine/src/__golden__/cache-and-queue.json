@@ -2,123 +2,126 @@
  "snapshot": {
   "now": 30000,
   "requests": {
-   "generated": 24194,
-   "completed": 24193,
+   "generated": 24208,
+   "completed": 24205,
    "failed": 0,
-   "inFlight": 1
+   "inFlight": 3
   },
   "window": {
    "spanMs": 5000,
-   "rps": 800.4,
+   "rps": 798.6,
    "errorRate": 0,
    "latencyMs": {
-    "p50": 0.8808664160751505,
-    "p95": 3.4998201577072905,
-    "p99": 5.806945303942484
+    "p50": 1.0247861642783391,
+    "p95": 31.756595026636205,
+    "p99": 63.00201844414187
    }
   },
   "components": {
    "cache": {
-    "busy": 1,
+    "busy": 0,
     "servers": 8,
+    "instances": 1,
     "queueDepth": 0,
-    "queueCapacity": 1000,
-    "arrivals": 24194,
+    "queueCapacity": 0,
+    "arrivals": 24208,
     "rejected": 0,
-    "served": 24193,
-    "utilization": 0.10112903899600925,
-    "hits": 19210,
-    "misses": 102
+    "served": 24208,
+    "utilization": 0.10113889861264226,
+    "hits": 19206,
+    "misses": 121
    },
    "queue": {
     "busy": 0,
     "servers": 8,
+    "instances": 1,
     "queueDepth": 0,
-    "queueCapacity": 100200,
-    "arrivals": 4983,
+    "queueCapacity": 100000,
+    "arrivals": 5002,
     "rejected": 0,
-    "served": 4983,
-    "utilization": 0.02046436567517153
+    "served": 5002,
+    "utilization": 0.020514995141279496
    },
    "worker": {
-    "busy": 4,
+    "busy": 3,
     "servers": 16,
+    "instances": 2,
     "queueDepth": 0,
-    "queueCapacity": 1000,
-    "arrivals": 4983,
+    "queueCapacity": 0,
+    "arrivals": 5002,
     "rejected": 0,
-    "served": 4979,
-    "utilization": 0.20916826939828498
+    "served": 4999,
+    "utilization": 0.21122131179168632
    }
   }
  },
  "result": {
   "durationMs": 30000,
   "requests": {
-   "generated": 24194,
-   "completed": 24193,
+   "generated": 24208,
+   "completed": 24205,
    "failed": 0,
-   "inFlight": 1
+   "inFlight": 3
   },
   "latencyMs": {
-   "mean": 1.2061993258147485,
-   "p50": 0.8599263086589417,
-   "p95": 3.538030305709981,
-   "p99": 5.446773945373025
+   "mean": 5.3927059234032955,
+   "p50": 0.9924266283924226,
+   "p95": 30.518322872738736,
+   "p99": 64.25118879311412
   },
-  "meanInFlight": 0.9727472373694463,
+  "meanInFlight": 4.354644851130864,
   "byClass": {
    "read": {
-    "generated": 19313,
-    "completed": 19312,
+    "generated": 19327,
+    "completed": 19327,
     "failed": 0
    },
    "write": {
     "generated": 4881,
-    "completed": 4881,
+    "completed": 4878,
     "failed": 0
    }
   },
   "latencyMsByClass": {
    "read": {
-    "p50": 0.7018505986088712,
-    "p95": 3.0207392146512575,
-    "p99": 4.64364052171004
+    "p50": 0.7023653420028495,
+    "p95": 3.1370833281725936,
+    "p99": 5.227610459984135
    },
    "write": {
-    "p50": 1.6485987882260815,
-    "p95": 4.916589544656745,
-    "p99": 6.757522410853198
+    "p50": 15.951472877316519,
+    "p95": 63.770588086919815,
+    "p99": 95.86768907503938
    }
   },
   "components": {
    "cache": {
-    "arrivals": 24194,
+    "arrivals": 24208,
     "rejected": 0,
-    "served": 24193,
-    "utilization": 0.10112903899600925,
-    "meanInSystem": 0.809032311968074,
-    "meanSojournMs": 1.0031882167319102,
+    "served": 24208,
+    "utilization": 0.10113889861264226,
+    "meanInSystem": 0.8091111889011381,
+    "meanSojournMs": 1.0026989287439747,
     "maxQueueDepth": 0,
-    "hits": 19210,
-    "misses": 102
+    "hits": 19206,
+    "misses": 121
    },
    "queue": {
-    "arrivals": 4983,
+    "arrivals": 5002,
     "rejected": 0,
-    "served": 4983,
-    "utilization": 0.02046436567517153,
-    "meanInSystem": 0.16371492540137225,
-    "meanSojournMs": 0.9856407308932705,
-    "maxQueueDepth": 1
+    "served": 5002,
+    "utilization": 0.020514995141279496,
+    "meanInSystem": 0.16411996113023597,
+    "meanSojournMs": 0.9843260363668691,
+    "maxQueueDepth": 5
    },
    "worker": {
-    "arrivals": 4983,
+    "arrivals": 5002,
     "rejected": 0,
-    "served": 4979,
-    "utilization": 0.20916826939828498,
-    "meanInSystem": 3.3466923103725597,
-    "meanSojournMs": 20.15662250762055,
+    "served": 4999,
+    "utilization": 0.21122131179168632,
+    "meanInSystem": 3.379540988666981,
+    "meanSojournMs": 20.260377553898604,
     "maxQueueDepth": 0
    }
   }

@@ -17,8 +17,8 @@ function twoTier(rps: number): DesignInput {
   return {
     components: [
       { id: "client", kind: "client", params: { rps } },
-      { id: "api", kind: "service", params: { instances: 100, concurrency: 20, queueCapacity: 5000, serviceTime: exp(5) } },
-      { id: "db", kind: "database", params: { instances: 1, concurrency: 400, queueCapacity: 5000, serviceTime: exp(2) } },
+      { id: "api", kind: "service", params: { instances: 100, concurrency: 20, serviceTime: exp(5) } },
+      { id: "db", kind: "database", params: { instances: 1, concurrency: 400, serviceTime: exp(2) } },
     ],
     edges: [
       { id: "e1", from: "client", to: "api" },
@@ -31,7 +31,7 @@ const cachedQueue: DesignInput = {
   components: [
     { id: "client", kind: "client", params: { rps: 800 } },
     { id: "cache", kind: "cache", params: { serviceTime: exp(1), concurrency: 8, maxKeys: 100 } },
-    { id: "queue", kind: "queue", params: { serviceTime: exp(1), concurrency: 8, queueCapacity: 200 } },
+    { id: "queue", kind: "queue", params: { mode: "sync", serviceTime: exp(1), concurrency: 8 } },
     { id: "worker", kind: "worker", params: { serviceTime: exp(20), instances: 2, concurrency: 8 } },
   ],
   edges: [
@@ -48,9 +48,8 @@ const autoscaled: DesignInput = {
       id: "api",
       kind: "service",
       params: {
-        concurrency: 1,
-        queueCapacity: 50,
-        serviceTime: exp(10),
+        concurrency: 10,
+        serviceTime: exp(100),
         autoscale: { minInstances: 1, maxInstances: 10, targetUtilization: 0.6, cooldownMs: 10_000 },
       },
     },

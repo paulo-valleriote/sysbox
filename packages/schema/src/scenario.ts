@@ -77,6 +77,9 @@ export const scenarioSchema = z
       }
     });
 
+    const queueIds = new Set(
+      designs.flatMap(([, design]) => design?.components.filter((c) => c.kind === "queue").map((c) => c.id) ?? []),
+    );
     const objectiveIds = new Set<string>();
     scenario.objectives.forEach((objective, i) => {
       if (objectiveIds.has(objective.id)) {
@@ -87,6 +90,13 @@ export const scenarioSchema = z
         });
       }
       objectiveIds.add(objective.id);
+      if (objective.kind === "max-queue-depth" && !queueIds.has(objective.component)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["objectives", i, "component"],
+          message: `"${objective.component}" is not a Queue in the design or the reference design`,
+        });
+      }
       if (objective.class !== undefined && !classIds.has(objective.class)) {
         ctx.addIssue({
           code: "custom",

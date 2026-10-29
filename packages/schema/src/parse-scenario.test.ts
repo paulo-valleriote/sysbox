@@ -12,9 +12,48 @@ describe("parseScenario", () => {
     expect(api && "params" in api && api.params).toMatchObject({
       instances: 1,
       concurrency: 1,
-      queueCapacity: 1000,
       serviceTime: { meanMs: 10, distribution: "lognormal", sigma: 0.5 },
     });
+  });
+
+  it("ignores the waiting-room fields of older files, since only a Queue holds requests", () => {
+    const input = minimalScenario();
+    Object.assign(input.design.components[1].params, { queueCapacity: 500, shedQueueRatio: 0.5 });
+    const result = parseScenario(input);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const api = result.scenario.design.components.find((c) => c.id === "api");
+    expect(api && "params" in api && api.params).not.toHaveProperty("queueCapacity");
+    expect(api && "params" in api && api.params).not.toHaveProperty("shedQueueRatio");
+  });
+
+  it("gives a Queue the async mode unless told otherwise", () => {
+    const input = minimalScenario();
+    input.design.components.push({ id: "line", kind: "queue", params: { serviceTime: { meanMs: 1 } } });
+    const result = parseScenario(input);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const line = result.scenario.design.components.find((c) => c.id === "line");
+    expect(line && "params" in line && line.params).toMatchObject({ mode: "async", delivery: "pull" });
+  });
+
+  it("asks a max-queue-depth Objective to name a Queue, in the design or the reference design", () => {
+    const aimedAt = (component: string, referenceQueue = false) => {
+      const input = minimalScenario();
+      input.objectives = [{ id: "q", kind: "max-queue-depth", component, max: 10 }];
+      if (referenceQueue) {
+        input.referenceDesign = {
+          components: [...input.design.components, { id: "line", kind: "queue", params: { serviceTime: { meanMs: 1 } } }],
+          edges: input.design.edges,
+        };
+      }
+      return parseScenario(input);
+    };
+    expect(aimedAt("api").ok).toBe(false); // a Service holds no requests
+    expect(aimedAt("ghost").ok).toBe(false);
+    expect(aimedAt("line", true).ok).toBe(true);
+    const bad = aimedAt("api");
+    if (!bad.ok) expect(bad.issues).toContainEqual({ path: "objectives.0.component", message: expect.stringContaining("not a Queue") });
   });
 
   it("reports the path of an invalid field", () => {
@@ -85,10 +124,11 @@ describe("parseScenario", () => {
     { kind: "throughput", minRps: 500 },
     { kind: "error-rate", maxRatio: 0.01 },
     { kind: "cost", maxPoints: 40 },
-    { kind: "max-queue-depth", component: "api", max: 50 },
+    { kind: "max-queue-depth", component: "line", max: 50 },
     { kind: "recovery-time", faultId: "f1", maxMs: 30_000 },
   ])("accepts the $kind objective", (objective) => {
     const input = minimalScenario();
+    input.design.components.push({ id: "line", kind: "queue", params: { serviceTime: { meanMs: 1 } } });
     input.objectives = [{ id: "o", ...objective }];
     input.timeline.events.push({
       atMs: 10_000,

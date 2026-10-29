@@ -8,7 +8,7 @@ function service(rps: number, extra: Record<string, unknown> = {}, edge: Record<
   return {
     components: [
       { id: "client", kind: "client", params: { rps } },
-      { id: "api", kind: "service", params: { serviceTime: exp(10), queueCapacity: 100, ...extra } },
+      { id: "api", kind: "service", params: { serviceTime: exp(10), concurrency: 20, ...extra } },
     ],
     edges: [{ id: "e1", from: "client", to: "api", ...edge }],
   };
@@ -24,21 +24,24 @@ function measure(sim: ReturnType<typeof createSimulation>, from: number, to: num
   return { failureRatio: (after.failed - before.failed) / finished, windowP50: sim.snapshot().window.latencyMs.p50 };
 }
 
+/** 100 servers of 100 ms (1000 rps): offered 700 rps it loses almost nothing, and it loses a lot once instances go. */
+const bigPool = { instances: 2, concurrency: 50, serviceTime: exp(100) };
+
 const fault = (f: Record<string, unknown>) => ({ id: "f1", target: "api", ...f }) as Fault;
 
 describe("Faults", () => {
   it("kill-instances cuts capacity until the fault is cleared", () => {
-    const sim = createSimulation(service(150, { instances: 2 }), { seed: 1 });
-    expect(measure(sim, 20_000, 40_000).failureRatio).toBeLessThan(0.01); // 75% utilization
+    const sim = createSimulation(service(700, bigPool), { seed: 1 });
+    expect(measure(sim, 20_000, 40_000).failureRatio).toBeLessThan(0.01); // 70% utilization
     sim.injectFault(fault({ kind: "kill-instances", count: 1 }));
-    expect(measure(sim, 40_000, 60_000).failureRatio).toBeGreaterThan(0.2); // 1 server for 150 rps of 10 ms
+    expect(measure(sim, 40_000, 60_000).failureRatio).toBeGreaterThan(0.2); // half the servers for 700 rps against 500
     sim.clearFault("f1");
     measure(sim, 60_000, 70_000);
     expect(measure(sim, 70_000, 90_000).failureRatio).toBe(0);
   });
 
   it("saturate removes a fraction of capacity", () => {
-    const sim = createSimulation(service(150, { instances: 2 }), { seed: 1 });
+    const sim = createSimulation(service(700, bigPool), { seed: 1 });
     sim.injectFault(fault({ kind: "saturate", ratio: 0.5 }));
     expect(measure(sim, 20_000, 40_000).failureRatio).toBeGreaterThan(0.2);
   });

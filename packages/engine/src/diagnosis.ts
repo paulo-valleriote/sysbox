@@ -17,9 +17,8 @@ export type Lever =
   | "raise-cache"
   | "add-workers"
   | "send-less-work"
-  | "shrink-queue"
-  | "shrink-message-queue"
-  | "shed-earlier";
+  | "add-queue"
+  | "shrink-message-queue";
 
 export interface Diagnosis {
   bottleneck: Bottleneck | null;
@@ -35,7 +34,7 @@ const REJECTING_ABOVE = 0.01;
 /**
  * Rule-based reading of a run: Components that rejected requests come first (worst ratio
  * first), then those saturated (highest utilization first). `breakdowns` (of the failed latency
- * Objectives) tells whether waiting in the bottleneck's queue dominates its latency.
+ * Objectives) tells whether waiting in a Queue dominates the latency.
  */
 export function diagnose(
   components: Record<string, ComponentStats>,
@@ -53,14 +52,13 @@ export function diagnose(
   );
   const [bottleneck = null, ...others] = found;
   if (bottleneck === null) return { bottleneck, others, levers: [] };
-  const waiting = breakdowns.some((b) => waitDominates(b, bottleneck.component));
+  const waiting = breakdowns.some((b) => waitDominatesInAQueue(b, kinds));
   return { bottleneck, others, levers: levers(kinds[bottleneck.component] ?? "", bottleneck, waiting) };
 }
 
-/** Waiting is more than half of the mean latency of the slow requests at this Component. */
-function waitDominates(breakdown: LatencyBreakdown, component: string): boolean {
-  const at = breakdown.components.find((c) => c.id === component);
-  return at !== undefined && at.waitMs > breakdown.meanMs / 2;
+/** Waiting in a Queue is more than half of the mean latency of the slow requests (only a Queue holds requests). */
+function waitDominatesInAQueue(breakdown: LatencyBreakdown, kinds: Record<string, string>): boolean {
+  return breakdown.components.some((c) => kinds[c.id] === "queue" && c.waitMs > breakdown.meanMs / 2);
 }
 
 function levers(kind: string, { problem }: Bottleneck, waiting: boolean): Lever[] {
@@ -69,7 +67,7 @@ function levers(kind: string, { problem }: Bottleneck, waiting: boolean): Lever[
   if (kind === "cache") out.push("raise-cache");
   if (kind === "queue" || kind === "worker") out.push("add-workers");
   if (kind === "service" || kind === "load-balancer") out.push("send-less-work");
-  if (waiting) out.push(kind === "queue" ? "shrink-message-queue" : "shrink-queue");
-  if (problem === "rejecting") out.push("shed-earlier");
+  if (problem === "rejecting" && kind !== "queue") out.push("add-queue");
+  if (waiting) out.push("shrink-message-queue");
   return out;
 }

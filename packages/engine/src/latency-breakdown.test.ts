@@ -4,16 +4,18 @@ import { evaluate, simulate } from "./index";
 
 const exp = (meanMs: number) => ({ meanMs, distribution: "exponential" as const });
 
-/** client --> api (fast, wide) --> db (one slot, so requests wait for it). */
+/** client --> api (fast, wide) --> sync Queue --> db (one slot, so requests wait for it in the Queue). */
 const design: DesignInput = {
   components: [
     { id: "client", kind: "client", params: { rps: 25 } },
     { id: "api", kind: "service", params: { serviceTime: exp(5), concurrency: 8 } },
-    { id: "db", kind: "database", params: { serviceTime: exp(30), concurrency: 1, queueCapacity: 500 } },
+    { id: "line", kind: "queue", params: { mode: "sync", serviceTime: exp(0.1), concurrency: 100 } },
+    { id: "db", kind: "database", params: { serviceTime: exp(30), concurrency: 1 } },
   ],
   edges: [
     { id: "e1", from: "client", to: "api" },
-    { id: "e2", from: "api", to: "db" },
+    { id: "e2", from: "api", to: "line" },
+    { id: "e3", from: "line", to: "db" },
   ],
 };
 
@@ -46,9 +48,10 @@ describe("latency profile", () => {
     const slow = breakdowns![0]!;
     expect(slow.requests).toBeGreaterThan(0);
     expect(slow.meanMs).toBeGreaterThan(100);
-    // the db has a single slot: slow requests waited for it, the api barely delayed them
-    expect(slow.components.map((c) => c.id)).toEqual(["db", "api"]);
+    // the db has a single slot: slow requests waited for it in the Queue, the api barely delayed them
+    expect(slow.components.map((c) => c.id)).toEqual(["line", "db", "api"]);
     expect(slow.components[0]!.waitMs).toBeGreaterThan(slow.components[0]!.serviceMs);
+    expect(slow.components[1]!.waitMs).toBe(0); // the db has no waiting room of its own
     const accounted = slow.components.reduce((sum, c) => sum + c.waitMs + c.serviceMs, 0) + slow.otherMs;
     expect(accounted).toBeCloseTo(slow.meanMs, 6);
   });
@@ -63,7 +66,8 @@ describe("latency profile", () => {
       ...design,
       edges: [
         { id: "e1", from: "client", to: "api" },
-        { id: "e2", from: "api", to: "db", timeoutMs: 40, retries: 2 },
+        { id: "e2", from: "api", to: "line", timeoutMs: 40, retries: 2 },
+        { id: "e3", from: "line", to: "db" },
       ],
     };
     const { breakdowns } = simulate(retried, { seed: 3, durationMs: 60_000, profiles: [{ aboveMs: 100 }] });
@@ -77,7 +81,7 @@ describe("evaluate: where the latency went", () => {
     const fast = evaluation.objectives.find((o) => o.id === "fast")!;
     expect(fast.passed).toBe(false);
     const slow = evaluation.latencyBreakdowns.fast!;
-    expect(slow.components[0]!.id).toBe("db");
+    expect(slow.components[0]!.id).toBe("line");
     expect(slow.meanMs).toBeGreaterThan(100);
   });
 
@@ -91,6 +95,10 @@ describe("evaluate: where the latency went", () => {
     const evaluation = evaluate(scenario(100));
     const { result } = evaluation;
     expect(result.breakdowns).toBeUndefined();
-    expect(result).toEqual(simulate(design, { seed: 1, durationMs: 60_000, requestClasses: [{ id: "read", share: 1 }] }));
+    const plain = simulate(design, { seed: 1, durationMs: 60_000, requestClasses: [{ id: "read", share: 1 }] });
+    // Sampling the time-weighted stats mid-run changes how their floating-point sums are split, so those are compared by what they count.
+    const counted = (r: typeof result) => Object.entries(r.components).map(([id, c]) => [id, c.arrivals, c.rejected, c.served]);
+    expect(counted(result)).toEqual(counted(plain));
+    expect({ ...result, components: undefined }).toEqual({ ...plain, components: undefined });
   });
 });

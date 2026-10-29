@@ -3,93 +3,96 @@
   {
    "now": 20000,
    "requests": {
-    "generated": 8048,
-    "completed": 5502,
-    "failed": 2542,
-    "inFlight": 4
+    "generated": 7895,
+    "completed": 5161,
+    "failed": 2692,
+    "inFlight": 42
    },
    "window": {
     "spanMs": 5000,
-    "rps": 415.4,
+    "rps": 398.4,
     "errorRate": 0,
     "latencyMs": {
-     "p50": 7.9030992805128335,
-     "p95": 35.86461527596475,
-     "p99": 66.17475701454896
+     "p50": 67.08729227236108,
+     "p95": 295.65193709679806,
+     "p99": 469.9316705022502
     }
    },
    "components": {
     "api": {
-     "busy": 4,
-     "servers": 8,
+     "busy": 42,
+     "servers": 70,
+     "instances": 7,
      "queueDepth": 0,
-     "queueCapacity": 50,
-     "arrivals": 8048,
-     "rejected": 2542,
-     "served": 5502,
-     "utilization": 0.8016369189524334
+     "queueCapacity": 0,
+     "arrivals": 7895,
+     "rejected": 2692,
+     "served": 5161,
+     "utilization": 0.7873817659192206
     }
    }
   },
   {
    "now": 40000,
    "requests": {
-    "generated": 20123,
-    "completed": 13942,
-    "failed": 6176,
-    "inFlight": 5
+    "generated": 19869,
+    "completed": 13506,
+    "failed": 6292,
+    "inFlight": 71
    },
    "window": {
     "spanMs": 5000,
-    "rps": 608.1999999999999,
-    "errorRate": 0.3035185794146662,
+    "rps": 599,
+    "errorRate": 0.29449081803005006,
     "latencyMs": {
-     "p50": 7.278443397386582,
-     "p95": 30.32452644465957,
-     "p99": 46.82446470826835
+     "p50": 71.28562025931024,
+     "p95": 294.7865090215564,
+     "p99": 479.40006723367696
     }
    },
    "components": {
     "api": {
-     "busy": 5,
-     "servers": 10,
+     "busy": 71,
+     "servers": 100,
+     "instances": 10,
      "queueDepth": 0,
-     "queueCapacity": 50,
-     "arrivals": 20123,
-     "rejected": 2542,
-     "served": 17576,
-     "utilization": 0.6780646055382971
+     "queueCapacity": 0,
+     "arrivals": 19869,
+     "rejected": 2744,
+     "served": 17054,
+     "utilization": 0.6882716424597385
     }
    }
   },
   {
    "now": 60000,
    "requests": {
-    "generated": 32107,
-    "completed": 25924,
-    "failed": 6176,
-    "inFlight": 7
+    "generated": 32033,
+    "completed": 25681,
+    "failed": 6292,
+    "inFlight": 60
    },
    "window": {
     "spanMs": 5000,
-    "rps": 608.6,
+    "rps": 611,
     "errorRate": 0,
     "latencyMs": {
-     "p50": 7.50859018148185,
-     "p95": 30.791966350210714,
-     "p99": 46.12494811730721
+     "p50": 69.61382294235227,
+     "p95": 296.8602440685354,
+     "p99": 449.60798324548523
     }
    },
    "components": {
     "api": {
-     "busy": 7,
-     "servers": 10,
+     "busy": 60,
+     "servers": 100,
+     "instances": 10,
      "queueDepth": 0,
-     "queueCapacity": 50,
-     "arrivals": 32107,
-     "rejected": 2542,
-     "served": 29558,
-     "utilization": 0.644381044877561
+     "queueCapacity": 0,
+     "arrivals": 32033,
+     "rejected": 2744,
+     "served": 29229,
+     "utilization": 0.6549856975589188
     }
    }
   }
@@ -97,41 +100,41 @@
  "result": {
   "durationMs": 60000,
   "requests": {
-   "generated": 32107,
-   "completed": 25924,
-   "failed": 6176,
-   "inFlight": 7
+   "generated": 32033,
+   "completed": 25681,
+   "failed": 6292,
+   "inFlight": 60
   },
   "latencyMs": {
-   "mean": 34.93030953213138,
-   "p50": 9.107782417821,
-   "p95": 218.4123462941452,
-   "p99": 499.5533906094149
+   "mean": 100.67707635923628,
+   "p50": 69.93914995003433,
+   "p95": 301.33036179855844,
+   "p99": 462.6714219898986
   },
-  "meanInFlight": 15.727252558083682,
+  "meanInFlight": 49.12392731691883,
   "byClass": {
    "default": {
-    "generated": 32107,
-    "completed": 25924,
-    "failed": 6176
+    "generated": 32033,
+    "completed": 25681,
+    "failed": 6292
    }
   },
   "latencyMsByClass": {
    "default": {
-    "p50": 9.107782417821,
-    "p95": 218.4123462941452,
-    "p99": 499.5533906094149
+    "p50": 69.93914995003433,
+    "p95": 301.33036179855844,
+    "p99": 462.6714219898986
    }
   },
   "components": {
    "api": {
-    "arrivals": 32107,
-    "rejected": 2542,
-    "served": 29558,
-    "utilization": 0.644381044877561,
-    "meanInSystem": 15.727252558083691,
-    "meanSojournMs": 31.921798394115967,
-    "maxQueueDepth": 50
+    "arrivals": 32033,
+    "rejected": 2744,
+    "served": 29229,
+    "utilization": 0.6549856975589188,
+    "meanInSystem": 49.12392731691883,
+    "meanSojournMs": 100.64042673715402,
+    "maxQueueDepth": 0
    }
   }
  }

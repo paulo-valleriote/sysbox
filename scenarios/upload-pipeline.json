@@ -47,7 +47,6 @@
         "params": {
           "instances": 2,
           "concurrency": 8,
-          "queueCapacity": 200,
           "serviceTime": {
             "meanMs": 20
           }
@@ -58,7 +57,6 @@
         "kind": "external-api",
         "params": {
           "concurrency": 40,
-          "queueCapacity": 100,
           "serviceTime": {
             "meanMs": 100
           },
@@ -70,7 +68,6 @@
         "kind": "object-storage",
         "params": {
           "concurrency": 40,
-          "queueCapacity": 200,
           "serviceTime": {
             "meanMs": 120
           }
@@ -176,7 +173,6 @@
         "params": {
           "instances": 4,
           "concurrency": 8,
-          "queueCapacity": 200,
           "serviceTime": {
             "meanMs": 20
           }
@@ -209,7 +205,6 @@
         "kind": "external-api",
         "params": {
           "concurrency": 40,
-          "queueCapacity": 100,
           "serviceTime": {
             "meanMs": 100
           },
@@ -221,7 +216,6 @@
         "kind": "object-storage",
         "params": {
           "concurrency": 80,
-          "queueCapacity": 500,
           "serviceTime": {
             "meanMs": 120
           }

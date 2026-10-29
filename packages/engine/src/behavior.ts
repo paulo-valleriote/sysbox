@@ -18,7 +18,9 @@ export type Decision =
   /** The Component answered it itself. */
   | { kind: "answer" }
   /** The Component acknowledged it and holds it for its consumers. */
-  | { kind: "store" };
+  | { kind: "store" }
+  /** The Component holds it for its consumers and the caller keeps waiting for the answer. */
+  | { kind: "hold" };
 
 /** Messages a Component holds for later delivery, oldest first. */
 export interface Held<R> {
@@ -26,6 +28,7 @@ export interface Held<R> {
   readonly capacity: number;
   /** Most messages held at once. */
   readonly maxDepth: number;
+  push(message: R): void;
   peek(): R | undefined;
   shift(): R | undefined;
 }
@@ -62,7 +65,7 @@ export interface Behavior<R extends BehaviorRequest = BehaviorRequest> {
   readonly held: Held<R>;
 }
 
-const nothingHeld: Held<never> = { size: 0, capacity: 0, maxDepth: 0, peek: () => undefined, shift: () => undefined };
+const nothingHeld: Held<never> = { size: 0, capacity: 0, maxDepth: 0, push: () => {}, peek: () => undefined, shift: () => undefined };
 
 /** A Component with nothing special: serves a request, then sends it on. */
 class PlainBehavior<R extends BehaviorRequest> implements Behavior<R> {

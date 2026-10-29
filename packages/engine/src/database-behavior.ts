@@ -6,7 +6,7 @@ export interface DatabaseParams {
   replicaLagMs: number;
 }
 
-const nothingHeld: Held<never> = { size: 0, capacity: 0, maxDepth: 0, peek: () => undefined, shift: () => undefined };
+const nothingHeld: Held<never> = { size: 0, capacity: 0, maxDepth: 0, push: () => {}, peek: () => undefined, shift: () => undefined };
 
 /**
  * Writes go to the primary (lane 0); reads rotate over the primary and the read replicas

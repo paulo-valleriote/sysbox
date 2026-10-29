@@ -22,8 +22,9 @@
    "api": {
     "busy": 279,
     "servers": 2001,
+    "instances": 100,
     "queueDepth": 0,
-    "queueCapacity": 5001,
+    "queueCapacity": 0,
     "arrivals": 301071,
     "rejected": 0,
     "served": 300792,
@@ -32,8 +33,9 @@
    "db": {
     "busy": 138,
     "servers": 399,
+    "instances": 1,
     "queueDepth": 0,
-    "queueCapacity": 5001,
+    "queueCapacity": 0,
     "arrivals": 300792,
     "rejected": 0,
     "served": 300654,

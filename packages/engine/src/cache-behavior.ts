@@ -6,7 +6,7 @@ export interface CacheParams {
   ttlMs?: number | undefined;
 }
 
-const nothingHeld: Held<never> = { size: 0, capacity: 0, maxDepth: 0, peek: () => undefined, shift: () => undefined };
+const nothingHeld: Held<never> = { size: 0, capacity: 0, maxDepth: 0, push: () => {}, peek: () => undefined, shift: () => undefined };
 
 /** Answers repeated reads of a key itself; only a key downstream answered is worth keeping. */
 export class CacheBehavior<R extends BehaviorRequest = BehaviorRequest> implements Behavior<R> {

@@ -41,20 +41,19 @@ describe("rate limiting (WAF, API Gateway, External API)", () => {
 });
 
 describe("maxConnections", () => {
-  it("turns requests away instead of queueing them beyond the limit", () => {
+  it("turns requests away beyond the limit even while servers are free", () => {
     const run = (maxConnections?: number) =>
       simulate(
-        chain(500, {
+        chain(200, {
           id: "db",
           kind: "database",
-          params: { concurrency: 4, serviceTime: fixed(20), queueCapacity: 10_000, ...(maxConnections && { maxConnections }) },
+          params: { concurrency: 8, serviceTime: fixed(20), ...(maxConnections && { maxConnections }) },
         }),
         { seed: 1, durationMs: 10_000 },
       );
-    const limited = run(10);
-    expect(limited.components.db!.rejected).toBeGreaterThan(0);
-    expect(limited.components.db!.meanInSystem).toBeLessThanOrEqual(10);
-    expect(limited.latencyMs.p99).toBeLessThan(run().latencyMs.p99);
+    const limited = run(4);
+    expect(limited.components.db!.rejected).toBeGreaterThan(run().components.db!.rejected);
+    expect(limited.components.db!.meanInSystem).toBeLessThanOrEqual(4);
   });
 });
 
@@ -62,7 +61,7 @@ describe("Queue delivery", () => {
   const consumers = (delivery: "pull" | "push" | "fan-out", workerParams: Record<string, unknown> = {}): DesignInput => ({
     components: [
       { id: "client", kind: "client", params: { rps: 100 } },
-      { id: "q", kind: "queue", params: { serviceTime: exp(1), delivery } },
+      { id: "q", kind: "queue", params: { serviceTime: exp(1), concurrency: 8, delivery } },
       { id: "w1", kind: "worker", params: { serviceTime: exp(5), concurrency: 8, ...workerParams } },
       { id: "w2", kind: "worker", params: { serviceTime: exp(5), concurrency: 8, ...workerParams } },
     ],
@@ -93,7 +92,7 @@ describe("Queue delivery", () => {
   });
 
   it("push hands messages to a consumer even when it is busy, so it overflows there", () => {
-    const slow = { concurrency: 1, serviceTime: exp(100), queueCapacity: 5 };
+    const slow = { concurrency: 1, serviceTime: exp(100) };
     const pushed = simulate(consumers("push", slow), { seed: 1, durationMs: 10_000 });
     const pulled = simulate(consumers("pull", slow), { seed: 1, durationMs: 10_000 });
     expect(pushed.components.w1!.rejected).toBeGreaterThan(0);

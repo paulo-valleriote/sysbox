@@ -10,7 +10,6 @@ function singleService(opts: {
   serviceTime: ServiceTime;
   instances?: number;
   concurrency?: number;
-  queueCapacity?: number;
 }): DesignInput {
   const { rps, serviceTime, ...capacity } = opts;
   return {
@@ -42,11 +41,11 @@ describe("simulate", () => {
   });
 
   it("conserves requests: generated = completed + failed + in flight", () => {
-    const design = singleService({ rps: 200, serviceTime: exp(10), queueCapacity: 5 });
+    const design = singleService({ rps: 200, serviceTime: exp(10) });
     const { requests, byClass, components } = simulate(design, { seed: 9, durationMs: 20_000 });
     expect(requests.failed).toBeGreaterThan(0); // overloaded, so some are rejected
     expect(requests.generated).toBe(requests.completed + requests.failed + requests.inFlight);
-    // Without timeouts or retries, the only way to fail here is a full queue.
+    // Without timeouts or retries, the only way to fail here is every server being busy.
     expect(requests.failed).toBe(components.api!.rejected);
     expect(byClass.default).toMatchObject({
       generated: requests.generated,
@@ -58,13 +57,30 @@ describe("simulate", () => {
   describe("against queueing theory", () => {
     const DURATION_MS = 2_000_000; // long enough that the empty start is negligible
 
-    it("matches M/M/1: lambda=50/s, mu=100/s gives W=20ms, rho=0.5", () => {
-      const result = simulate(singleService({ rps: 50, serviceTime: exp(10) }), {
+    /** client --> sync Queue --> service: the Queue is where requests wait, so the service sees M/M/c. */
+    function behindQueue(opts: Parameters<typeof singleService>[0]): DesignInput {
+      const { components, edges } = singleService(opts);
+      return {
+        components: [
+          components[0]!,
+          { id: "line", kind: "queue", params: { mode: "sync", serviceTime: exp(0.01), concurrency: 1000 } },
+          components[1]!,
+        ],
+        edges: [
+          { id: "e0", from: "client", to: "line" },
+          { id: "e1", from: "line", to: "api" },
+        ],
+      };
+    }
+
+    it("matches M/M/1 behind a sync Queue: lambda=50/s, mu=100/s gives W=20ms, rho=0.5", () => {
+      const result = simulate(behindQueue({ rps: 50, serviceTime: exp(10) }), {
         seed: 11,
         durationMs: DURATION_MS,
       });
       const api = result.components.api!;
       expect(api.utilization).toBeCloseTo(0.5, 1);
+      expect(result.requests.failed).toBe(0);
       expect(result.latencyMs.mean).toBeGreaterThan(20 * 0.95);
       expect(result.latencyMs.mean).toBeLessThan(20 * 1.05);
       // Sojourn time is Exp(mu - lambda = 50/s): median = ln2 / 50 = 13.86ms.
@@ -75,15 +91,25 @@ describe("simulate", () => {
       expect(result.latencyMs.p99).toBeLessThan(92.1 * 1.07);
     });
 
-    it("matches M/M/c: c=4 (2 instances x 2), lambda=30/s, mu=10/s each gives W=150.9ms", () => {
+    it("matches M/M/c behind a sync Queue: c=4 (2 instances x 2), lambda=30/s, mu=10/s each gives W=150.9ms", () => {
       // Erlang C with a = lambda/mu = 3, c = 4: P(wait) = 13.5 / 26.5, Wq = P / (c*mu - lambda).
       const result = simulate(
-        singleService({ rps: 30, serviceTime: exp(100), instances: 2, concurrency: 2 }),
+        behindQueue({ rps: 30, serviceTime: exp(100), instances: 2, concurrency: 2 }),
         { seed: 12, durationMs: DURATION_MS },
       );
       expect(result.components.api!.utilization).toBeCloseTo(0.75, 1);
       expect(result.latencyMs.mean).toBeGreaterThan(150.9 * 0.95);
       expect(result.latencyMs.mean).toBeLessThan(150.9 * 1.05);
+    });
+
+    it("matches M/M/c/c with no Queue: c=4, a=3 turns away the Erlang B share, 3.375 / 16.375", () => {
+      const result = simulate(
+        singleService({ rps: 30, serviceTime: exp(100), instances: 2, concurrency: 2 }),
+        { seed: 14, durationMs: DURATION_MS },
+      );
+      const api = result.components.api!;
+      expect(api.rejected / api.arrivals).toBeGreaterThan((3.375 / 16.375) * 0.95);
+      expect(api.rejected / api.arrivals).toBeLessThan((3.375 / 16.375) * 1.05);
     });
 
     it("obeys Little's law: L = lambda * W, per component and end to end", () => {

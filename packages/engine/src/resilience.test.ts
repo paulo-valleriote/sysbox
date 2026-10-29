@@ -8,7 +8,7 @@ function service(rps: number, params: Record<string, unknown> = {}, edge: Record
   return {
     components: [
       { id: "client", kind: "client", params: { rps } },
-      { id: "api", kind: "service", params: { serviceTime: exp(10), ...params } },
+      { id: "api", kind: "service", params: { serviceTime: exp(10), concurrency: 20, ...params } },
     ],
     edges: [{ id: "e1", from: "client", to: "api", ...edge }],
   };
@@ -30,16 +30,29 @@ function between(sim: ReturnType<typeof createSimulation>, from: number, to: num
   };
 }
 
-describe("load shedding", () => {
-  const overloaded = { concurrency: 1, queueCapacity: 1000 }; // 100 rps capacity, 200 rps offered
+describe("a sync Queue in front of an overloaded service", () => {
+  /** client --> sync Queue --> service with 100 rps of capacity, 200 rps offered. */
+  function queued(maxMessages: number): DesignInput {
+    return {
+      components: [
+        { id: "client", kind: "client", params: { rps: 200 } },
+        { id: "line", kind: "queue", params: { mode: "sync", serviceTime: exp(0.1), concurrency: 100, maxMessages } },
+        { id: "api", kind: "service", params: { serviceTime: exp(10), concurrency: 1 } },
+      ],
+      edges: [
+        { id: "e0", from: "client", to: "line" },
+        { id: "e1", from: "line", to: "api" },
+      ],
+    };
+  }
 
-  it("without it, an overloaded queue grows and latency with it", () => {
-    const sim = createSimulation(service(200, overloaded), { seed: 1 });
+  it("with room for a long line, latency grows with it", () => {
+    const sim = createSimulation(queued(100_000), { seed: 1 });
     expect(between(sim, 20_000, 30_000).p50).toBeGreaterThan(1000);
   });
 
-  it("turns requests away early to keep latency bounded", () => {
-    const sim = createSimulation(service(200, { ...overloaded, shedQueueRatio: 0.02 }), { seed: 1 });
+  it("with little room, it turns requests away early to keep latency bounded", () => {
+    const sim = createSimulation(queued(20), { seed: 1 });
     const { p50, failureRatio } = between(sim, 20_000, 30_000);
     expect(p50).toBeLessThan(400); // at most ~20 waiting at 10 ms each
     expect(failureRatio).toBeGreaterThan(0.4);
@@ -94,7 +107,7 @@ describe("circuit breaker with a lost probe", () => {
 
 describe("autoscaling", () => {
   const autoscale = { minInstances: 1, maxInstances: 10, targetUtilization: 0.6, cooldownMs: 30_000 };
-  const params = { concurrency: 1, queueCapacity: 50, autoscale }; // 100 rps per instance
+  const params = { concurrency: 10, serviceTime: exp(100), autoscale }; // 100 rps per instance
 
   it("adds instances under load until it is served", () => {
     const sim = createSimulation(service(300, params), { seed: 1 });
@@ -113,14 +126,34 @@ describe("autoscaling", () => {
     sim.advanceTo(120_000);
     sim.setRateMultiplier(0.1);
     sim.advanceTo(125_000);
-    expect(sim.snapshot().components.api!.servers).toBeGreaterThanOrEqual(4); // cooldown not over
+    expect(sim.snapshot().components.api!.instances).toBeGreaterThanOrEqual(4); // cooldown not over
     sim.advanceTo(300_000);
-    expect(sim.snapshot().components.api!.servers).toBeLessThanOrEqual(2);
+    expect(sim.snapshot().components.api!.instances).toBeLessThanOrEqual(2);
+  });
+
+  it("starts scaling when it is switched on while running", () => {
+    const sim = createSimulation(service(300, { ...params, autoscale: undefined }), { seed: 1 });
+    sim.advanceTo(20_000);
+    sim.setParams("api", { ...params });
+    sim.advanceTo(140_000);
+    expect(sim.snapshot().components.api!.instances).toBeGreaterThanOrEqual(4);
+    expect(sim.snapshot().components.api!.servers).toBeGreaterThanOrEqual(4);
+  });
+
+  it("keeps the scaled size when another parameter is edited, and goes back to the configured size when switched off", () => {
+    const sim = createSimulation(service(300, params), { seed: 1 });
+    sim.advanceTo(120_000);
+    const scaled = sim.snapshot().components.api!.instances;
+    expect(scaled).toBeGreaterThanOrEqual(4);
+    sim.setParams("api", { ...params, instances: 1, serviceTime: { meanMs: 10 } }); // as the Playground sends it: the whole params
+    expect(sim.snapshot().components.api!.instances).toBe(scaled);
+    sim.setParams("api", { ...params, instances: 1, autoscale: undefined });
+    expect(sim.snapshot().components.api!.instances).toBe(1);
   });
 
   it("never leaves its bounds", () => {
     const sim = createSimulation(service(5000, { ...params, autoscale: { ...autoscale, maxInstances: 3 } }), { seed: 1 });
     sim.advanceTo(200_000);
-    expect(sim.snapshot().components.api!.servers).toBe(3);
+    expect(sim.snapshot().components.api!.instances).toBe(3);
   });
 });

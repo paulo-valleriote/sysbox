@@ -22,14 +22,10 @@ const capacityParams = z.object({
   instances: z.int().min(1).default(1),
   /** Concurrent requests served per instance. */
   concurrency: z.int().min(1).default(1),
-  /** Max requests waiting (not counting those in service); beyond it requests are rejected. */
-  queueCapacity: z.int().min(0).default(1000),
   serviceTime: serviceTimeSchema,
-  /** Turns requests away once the queue is this full (0..1 of queueCapacity), instead of letting them wait. */
-  shedQueueRatio: z.number().gt(0).max(1).optional(),
   /** Grows and shrinks `instances` (within bounds) to follow load. */
   autoscale: autoscaleSchema.optional(),
-  /** Most requests held at once (in service or waiting) across all instances; beyond it requests are turned away. */
+  /** Most requests held at once (in service) across all instances; beyond it requests are turned away. */
   maxConnections: z.int().min(1).optional(),
 });
 
@@ -49,9 +45,15 @@ const queueParams = capacityParams.extend({
   /** Messages held for consumers; beyond it producers are turned away. */
   maxMessages: z.int().min(1).default(100_000),
   /**
+   * async: the producer is acknowledged at once and consumers take messages later.
+   * sync: the caller waits in line (the wait counts in its Latency) and is answered by the consumer;
+   * a message whose caller already gave up is dropped.
+   */
+  mode: z.enum(["sync", "async"]).default("async"),
+  /**
    * pull: one consumer takes each message when it has a free server.
    * push: each message goes to the next consumer at once, even a busy one.
-   * fan-out: every consumer gets its own copy at once.
+   * fan-out: every consumer gets its own copy at once (async only; a sync Queue delivers it as pull).
    */
   delivery: z.enum(["pull", "push", "fan-out"]).default("pull"),
 });

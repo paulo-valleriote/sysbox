@@ -54,7 +54,6 @@
         "params": {
           "instances": 3,
           "concurrency": 8,
-          "queueCapacity": 300,
           "serviceTime": {
             "meanMs": 10
           }
@@ -65,7 +64,6 @@
         "kind": "database",
         "params": {
           "concurrency": 16,
-          "queueCapacity": 300,
           "serviceTime": {
             "meanMs": 8
           }
@@ -77,7 +75,6 @@
         "params": {
           "instances": 2,
           "concurrency": 8,
-          "queueCapacity": 300,
           "serviceTime": {
             "meanMs": 40
           }
@@ -181,7 +178,6 @@
         "params": {
           "instances": 6,
           "concurrency": 8,
-          "queueCapacity": 300,
           "serviceTime": {
             "meanMs": 10
           }
@@ -250,7 +246,6 @@
         "kind": "database",
         "params": {
           "concurrency": 16,
-          "queueCapacity": 300,
           "serviceTime": {
             "meanMs": 8
           },
@@ -263,7 +258,6 @@
         "params": {
           "instances": 2,
           "concurrency": 8,
-          "queueCapacity": 300,
           "serviceTime": {
             "meanMs": 40
           }

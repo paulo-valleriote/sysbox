@@ -8,7 +8,7 @@ function singleService(rps: number, extra: Record<string, unknown> = {}): Design
   return {
     components: [
       { id: "client", kind: "client", params: { rps } },
-      { id: "api", kind: "service", params: { serviceTime: exp(10), ...extra } },
+      { id: "api", kind: "service", params: { serviceTime: exp(10), concurrency: 20, ...extra } },
     ],
     edges: [{ id: "e1", from: "client", to: "api" }],
   };
@@ -61,7 +61,7 @@ describe("createSimulation", () => {
           { id: "eb", from: "b", to: "api" },
         ],
       };
-      const sim = createSimulation(design, { seed: 4 });
+      const sim = createSimulation(design, { seed: 1 });
       sim.setRate("b", 0);
       sim.advanceTo(20_000);
       expect(sim.result().requests.generated).toBeGreaterThan(150); // only "a": ~200
@@ -82,20 +82,19 @@ describe("createSimulation", () => {
   });
 
   describe("live component parameters", () => {
-    it("serves a backlog faster after instances are added", () => {
-      const sim = createSimulation(singleService(200, { queueCapacity: 10 }), { seed: 6 });
+    it("stops turning requests away after instances are added", () => {
+      const sim = createSimulation(singleService(200, { concurrency: 1 }), { seed: 6 });
       sim.advanceTo(10_000); // capacity is 100/s against 200/s: overloaded
       const before = sim.result().components.api!;
       expect(before.rejected).toBeGreaterThan(500);
-      expect(sim.snapshot().components.api!.queueDepth).toBeGreaterThan(5);
 
-      sim.setParams("api", { instances: 4 }); // capacity 400/s
+      sim.setParams("api", { instances: 20 }); // capacity 2000/s
       sim.advanceTo(10_100);
       const after = sim.result().components.api!;
       sim.advanceTo(30_000);
       const end = sim.result().components.api!;
       expect(end.rejected - after.rejected).toBe(0);
-      expect(sim.snapshot().components.api!.servers).toBe(4);
+      expect(sim.snapshot().components.api!.servers).toBe(20);
     });
 
     it("applies a new service time to later requests", () => {
@@ -121,8 +120,8 @@ describe("createSimulation", () => {
     const chain: DesignInput = {
       components: [
         { id: "client", kind: "client", params: { rps: 100 } },
-        { id: "api", kind: "service", params: { serviceTime: exp(5) } },
-        { id: "db", kind: "database", params: { serviceTime: exp(5) } },
+        { id: "api", kind: "service", params: { serviceTime: exp(5), concurrency: 20 } },
+        { id: "db", kind: "database", params: { serviceTime: exp(5), concurrency: 20 } },
       ],
       edges: [
         { id: "e1", from: "client", to: "api" },
@@ -158,7 +157,7 @@ describe("createSimulation", () => {
     });
 
     it("marks where a sampled request was turned away", () => {
-      const overloaded = singleService(500, { queueCapacity: 0 });
+      const overloaded = singleService(500, { concurrency: 1 });
       const sim = createSimulation(overloaded, { seed: 1, traceEvery: 1 });
       sim.advanceTo(2000);
       const rejects = sim.drainTrace().filter((e) => e.kind === "reject");
@@ -182,6 +181,8 @@ describe("createSimulation", () => {
       const { completed, failed } = sim.result().requests;
       expect(all).toBe(completed + failed);
       sim.setTraceEvery(0);
+      sim.advanceTo(1100);
+      sim.drainTrace(); // requests already sampled may still end
       sim.advanceTo(2000);
       expect(sim.drainTrace()).toEqual([]);
       expect(() => sim.setTraceEvery(-1)).toThrow();

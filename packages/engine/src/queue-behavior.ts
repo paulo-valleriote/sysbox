@@ -4,10 +4,15 @@ import { HeadQueue } from "./head-queue";
 
 export interface QueueParams {
   maxMessages: number;
+  mode?: "sync" | "async";
   delivery?: "pull" | "push" | "fan-out";
 }
 
-/** Acknowledges a message once served, then holds it until a consumer can take it. */
+/**
+ * The only Component where requests wait. Async: acknowledges a producer once served, then holds
+ * the message until a consumer can take it. Sync: holds the caller's request, which keeps waiting
+ * for the consumer's answer.
+ */
 export class QueueBehavior<R extends BehaviorRequest = BehaviorRequest> implements Behavior<R> {
   readonly laneCount = 1;
   private messages = new HeadQueue<R>();
@@ -28,13 +33,19 @@ export class QueueBehavior<R extends BehaviorRequest = BehaviorRequest> implemen
       get maxDepth() {
         return queue.maxDepth;
       },
+      push: (message) => {
+        queue.messages.push(message);
+        queue.maxDepth = Math.max(queue.maxDepth, queue.messages.size);
+      },
       peek: () => queue.messages.peek(),
       shift: () => queue.messages.shift(),
     };
   }
 
+  /** A sync Queue answers one caller, so fan-out has no meaning there: it delivers as pull. */
   get delivery() {
-    return this.params.delivery ?? "pull";
+    const delivery = this.params.delivery ?? "pull";
+    return this.params.mode === "sync" && delivery === "fan-out" ? "pull" : delivery;
   }
 
   route(): number {
@@ -45,10 +56,8 @@ export class QueueBehavior<R extends BehaviorRequest = BehaviorRequest> implemen
     return this.messages.size < this.params.maxMessages;
   }
 
-  afterService(req: R, _lane: number, _now: number): Decision {
-    this.messages.push(req);
-    this.maxDepth = Math.max(this.maxDepth, this.messages.size);
-    return { kind: "store" };
+  afterService(): Decision {
+    return { kind: this.params.mode === "sync" ? "hold" : "store" };
   }
 
   reconfigure(component: Component): void {

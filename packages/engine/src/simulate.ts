@@ -84,7 +84,7 @@ export { WINDOW_MS, WEIGHT_THRESHOLD_RPS, type ClassStats, type LatencyBreakdown
 export interface ComponentStats {
   /** Requests that reached the component (including rejected ones). */
   arrivals: number;
-  /** Turned away because the queue was full. */
+  /** Turned away: every server busy, a rate limit, or a Queue with no room. */
   rejected: number;
   /** Requests that finished service. */
   served: number;
@@ -122,6 +122,8 @@ export interface SimulationResult {
 export interface ComponentSnapshot {
   busy: number;
   servers: number;
+  /** Instances running now: with autoscaling, the current size rather than the configured one. */
+  instances: number;
   queueDepth: number;
   queueCapacity: number;
   arrivals: number;
@@ -148,7 +150,8 @@ export interface Snapshot {
   components: Record<string, ComponentSnapshot>;
 }
 
-type Done = (ok: boolean) => void;
+/** Answers a call; `abandoned` tells that the caller already gave up on it (timed out or moved on to a retry). */
+type Done = ((ok: boolean) => void) & { abandoned?: () => boolean };
 /** A request in flight; `traceId` is set only for sampled requests. */
 type Req = {
   classId: string;
@@ -157,6 +160,8 @@ type Req = {
   traceId: number | undefined;
   /** Wait and service ms per Component, kept only when a latency profile wants this request. */
   spent: Float64Array | undefined;
+  /** Set while a sync Queue holds the request: who is still waiting for the answer, and since when. */
+  waiter?: { done: Done; heldAt: number };
 };
 type Job = { arrivedAt: number; req: Req; done: Done };
 
@@ -174,8 +179,8 @@ export function simulate(designInput: DesignInput, options: SimulateOptions): Si
  * Builds a Design under Poisson traffic from its Clients, as a discrete-event simulation
  * that can be advanced in steps.
  *
- * Each request is served by a component (instances x concurrency servers, bounded FIFO
- * queue, sampled service time) and then follows one outgoing edge, chosen round-robin
+ * Each request is served by a component (instances x concurrency servers, sampled service
+ * time; with every server busy it is turned away, since only a Queue holds requests) and then follows one outgoing edge, chosen round-robin
  * among the edges that accept its class. A component without outgoing edges completes
  * the request. Edges can time out an attempt and retry; abandoned work keeps running.
  */
@@ -213,12 +218,10 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
 
   /** A server pool and the service time it samples. */
   type Lane = {
-    pool: Pool<Job>;
+    pool: Pool;
     serviceTime: { meanMs: number; distribution: string; sigma: number };
     /** Product of the active slow-down faults. */
     slowdown: number;
-    /** Turns requests away once the queue is this full (fraction of its capacity). */
-    shedQueueRatio: number | undefined;
   };
   /** What serves a Component: its behavior decides routing and what follows service; the lanes do the work. */
   type Station = { behavior: Behavior<Req>; lanes: Lane[]; maxConnections: number | undefined };
@@ -227,10 +230,9 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
   function makeLane(component: Exclude<Component, { kind: "client" }>, createdAt = 0): Lane {
     const p = component.params;
     return {
-      pool: new Pool({ servers: weighting.toSimulatedCount(p.instances * p.concurrency), queueCapacity: weighting.toSimulatedCount(p.queueCapacity) }, createdAt),
+      pool: new Pool({ servers: weighting.toSimulatedCount(p.instances * p.concurrency) }, createdAt),
       serviceTime: p.serviceTime,
       slowdown: 1,
-      shedQueueRatio: p.shedQueueRatio,
     };
   }
 
@@ -246,7 +248,7 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
     const total = combine(lanes.map((lane) => lane.pool), now);
     return {
       ...total,
-      maxQueueDepth: Math.max(total.maxQueueDepth, behavior.held.maxDepth),
+      maxQueueDepth: behavior.held.maxDepth,
       ...behavior.counts(),
     };
   }
@@ -264,18 +266,25 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
   const hasFreeServer = (id: string) => stations.get(id)!.lanes.some((lane) => lane.pool.hasFreeServer());
 
   /**
-   * Hands queued messages to consumers that have a free server (the producer is long gone).
-   * A busy consumer does not block the others; with no consumer at all, messages are held.
+   * Hands queued messages to consumers that have a free server. A busy consumer does not block
+   * the others; with no consumer at all, messages are held. A sync Queue's caller is answered
+   * by the consumer, and a message whose caller already gave up is dropped.
    */
   function deliverBacklog(queueId: string) {
     const { behavior } = stations.get(queueId)!;
     const messages = behavior.held;
     const hasConsumers = router.hasEdges(queueId);
     while (hasConsumers && messages.size > 0) {
-      const req = messages.peek()!;
+      const held = messages.peek()!;
+      const { waiter, ...req } = held;
+      if (waiter?.done.abandoned?.()) {
+        messages.shift();
+        continue;
+      }
       const candidates = router.candidates(queueId, req.classId);
       if (candidates.length === 0) {
         messages.shift(); // consumers exist but none takes this class: dropped
+        waiter?.done(false);
         continue;
       }
       if (behavior.delivery === "fan-out") {
@@ -286,7 +295,10 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
       const edge = router.next(queueId, req.classId, behavior.delivery === "push" ? undefined : (e) => hasFreeServer(e.to));
       if (edge === undefined) break;
       messages.shift();
-      send(edge, req, () => {});
+      if (waiter !== undefined && profiler !== undefined && req.spent !== undefined) {
+        profiler.spend(req.spent, profiledIndex.get(queueId)!, now - waiter.heldAt, 0);
+      }
+      send(edge, req, waiter?.done ?? (() => {}));
     }
   }
 
@@ -305,7 +317,7 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
       profiler.spend(job.req.spent, profiledIndex.get(id)!, now - job.arrivedAt, delay + serviceMs);
     }
     events.schedule(now + delay + serviceMs, () => {
-      for (const next of lane.pool.release(now, job.arrivedAt)) startService(id, station, laneIndex, next);
+      lane.pool.release(now, job.arrivedAt);
       const { errorChance } = faults.onComponent(id);
       if (errorChance > 0 && rng.next() < errorChance) job.done(false);
       else afterService(id, station, laneIndex, job);
@@ -318,19 +330,15 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
     const laneIndex = station.behavior.route(req);
     const lane = station.lanes[laneIndex]!;
     const job: Job = { arrivedAt: now, req, done };
-    const { shedQueueRatio } = lane;
-    const inSystem = station.lanes.reduce((sum, l) => sum + l.pool.busy + l.pool.queued, 0);
+    const inSystem = station.lanes.reduce((sum, l) => sum + l.pool.busy, 0);
     const full = station.maxConnections !== undefined && inSystem >= station.maxConnections;
-    const shed =
-      full || (shedQueueRatio !== undefined && lane.pool.queued >= shedQueueRatio * lane.pool.capacity.queueCapacity);
-    if (shed || !station.behavior.admits(now)) {
+    if (full || !station.behavior.admits(now)) {
       lane.pool.turnAway(now);
       reject(id, req, done);
       return;
     }
-    const admission = lane.pool.offer(job, now);
-    if (admission === "started") startService(id, station, laneIndex, job);
-    else if (admission === "rejected") reject(id, req, done);
+    if (lane.pool.offer(now) === "started") startService(id, station, laneIndex, job);
+    else reject(id, req, done);
   }
 
   function reject(id: string, req: Req, done: Done) {
@@ -346,6 +354,10 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
     switch (decision.kind) {
       case "store":
         job.done(true); // acknowledged: the producer is done, delivery happens later
+        station.behavior.held.push(job.req);
+        return deliverBacklog(id);
+      case "hold":
+        station.behavior.held.push({ ...job.req, waiter: { done: job.done, heldAt: now } }); // the caller keeps waiting
         return deliverBacklog(id);
       case "answer":
         return job.done(true);
@@ -377,13 +389,16 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
       return send(edge, req, done, attempt + 1);
     }
     let settled = false;
-    const finish = (ok: boolean) => {
-      if (settled) return;
-      settled = true;
-      breaker?.record(ok, now);
-      if (ok || attempt >= edge.retries) return done(ok);
-      send(edge, req, done, attempt + 1);
-    };
+    const finish: Done = Object.assign(
+      (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        breaker?.record(ok, now);
+        if (ok || attempt >= edge.retries) return done(ok);
+        send(edge, req, done, attempt + 1);
+      },
+      { abandoned: () => settled },
+    );
     if (edge.timeoutMs !== undefined) events.schedule(now + edge.timeoutMs, () => finish(false));
     if (req.traceId !== undefined) {
       trace.push({ kind: "hop", at: now, request: req.traceId, edge: edge.id });
@@ -489,7 +504,7 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
     const component = componentById.get(componentId);
     if (component === undefined || component.kind === "client") return;
     const station = stations.get(componentId)!;
-    const { instances, concurrency, queueCapacity, serviceTime, shedQueueRatio } = component.params;
+    const { instances, concurrency, serviceTime } = component.params;
     const { killed, freeShare, slowdown } = faults.onComponent(componentId);
     const alive = Math.max(0, instances - killed);
     let servers = Math.floor(alive * concurrency * freeShare);
@@ -498,18 +513,33 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
     station.lanes.forEach((lane, laneIndex) => {
       lane.serviceTime = serviceTime;
       lane.slowdown = slowdown;
-      lane.shedQueueRatio = shedQueueRatio;
-      for (const job of lane.pool.resize({ servers: weighting.toSimulatedCount(servers), queueCapacity: weighting.toSimulatedCount(queueCapacity) }, now)) startService(componentId, station, laneIndex, job);
+      lane.pool.resize({ servers: weighting.toSimulatedCount(servers) }, now);
     });
     deliverToFeeders(componentId);
   }
 
   // --- autoscaling ---
-  const scalers = new Map<string, Autoscaler>(
-    design.components.flatMap((c) =>
-      c.kind !== "client" && c.params.autoscale !== undefined ? [[c.id, new Autoscaler()] as const] : [],
-    ),
-  );
+  const scalers = new Map<string, Autoscaler>();
+  /** What the learner set as `instances`; with autoscaling the running size drifts from it. */
+  const configuredInstances = new Map<string, number>();
+  for (const c of design.components) {
+    if (c.kind === "client") continue;
+    configuredInstances.set(c.id, c.params.instances);
+    if (c.params.autoscale !== undefined) scalers.set(c.id, new Autoscaler());
+  }
+  let autoscaleTicking = false;
+
+  function startAutoscaleTick() {
+    if (autoscaleTicking || scalers.size === 0) return;
+    autoscaleTicking = true;
+    const tick = () => {
+      events.schedule(now + AUTOSCALE_CHECK_MS, () => {
+        autoscaleCheck();
+        tick();
+      });
+    };
+    tick();
+  }
 
   function autoscaleCheck() {
     for (const [id, scaler] of scalers) {
@@ -528,15 +558,7 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
       applyCapacity(id);
     }
   }
-  if (scalers.size > 0) {
-    const tick = () => {
-      events.schedule(now + AUTOSCALE_CHECK_MS, () => {
-        autoscaleCheck();
-        tick();
-      });
-    };
-    tick();
-  }
+  startAutoscaleTick();
 
   function injectFault(fault: Fault) {
     if (faults.inject(fault)) applyCapacity(fault.target);
@@ -551,11 +573,23 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
     const component = componentById.get(componentId);
     if (component === undefined) throw new Error(`unknown component "${componentId}"`);
     if (component.kind === "client") throw new Error(`"${componentId}" is a client; use setRate`);
-    const next = componentSchema.parse({
+    const merged = componentSchema.parse({
       ...component,
       params: { ...component.params, ...patch },
     });
-    if (next.kind === "client") return;
+    if (merged.kind === "client") return;
+    // The Playground sends whole params, so `instances` only counts as an edit when it differs from what was configured.
+    const edited = typeof patch.instances === "number" && patch.instances !== configuredInstances.get(componentId);
+    if (edited) configuredInstances.set(componentId, merged.params.instances);
+    const { autoscale } = merged.params;
+    const instances = edited
+      ? merged.params.instances
+      : autoscale === undefined
+        ? configuredInstances.get(componentId)!
+        : Math.min(autoscale.maxInstances, Math.max(autoscale.minInstances, component.params.instances));
+    const next = { ...merged, params: { ...merged.params, instances } } as typeof merged;
+    if (autoscale === undefined) scalers.delete(componentId);
+    else if (!scalers.has(componentId)) scalers.set(componentId, new Autoscaler());
     componentById.set(componentId, next);
     const station = stations.get(componentId)!;
     station.behavior.reconfigure(weighting.toSimulatedComponent(next));
@@ -564,6 +598,7 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
     }
     applyCapacity(componentId);
     deliverToFeeders(componentId);
+    startAutoscaleTick();
   }
 
   // --- run ---
@@ -595,6 +630,11 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
     };
   }
 
+  function instancesOf(id: string): number {
+    const component = componentById.get(id)!;
+    return component.kind === "client" ? 1 : component.params.instances;
+  }
+
   function snapshot(): Snapshot {
     const components: Record<string, ComponentSnapshot> = {};
     for (const [id, station] of stations) {
@@ -603,8 +643,9 @@ export function createSimulation(designInput: DesignInput, options: SimulationOp
       components[id] = {
         busy: weighting.toReal(lanes.reduce((sum, lane) => sum + lane.pool.busy, 0)),
         servers: weighting.toReal(lanes.reduce((sum, lane) => sum + lane.pool.capacity.servers, 0)),
-        queueDepth: weighting.toReal(lanes.reduce((sum, lane) => sum + lane.pool.queued, behavior.held.size)),
-        queueCapacity: weighting.toReal(lanes.reduce((sum, lane) => sum + lane.pool.capacity.queueCapacity, behavior.held.capacity)),
+        instances: instancesOf(id),
+        queueDepth: weighting.toReal(behavior.held.size),
+        queueCapacity: weighting.toReal(behavior.held.capacity),
         arrivals: total.arrivals,
         rejected: total.rejected,
         served: total.served,

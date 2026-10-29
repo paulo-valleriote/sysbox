@@ -17,7 +17,7 @@ function scenario(overrides: Record<string, unknown> = {}): Scenario {
     design: {
       components: [
         { id: "client", kind: "client", params: { rps: 50 } },
-        { id: "api", kind: "service", params: { serviceTime: exp(10), concurrency: 4, queueCapacity: 100 } },
+        { id: "api", kind: "service", params: { serviceTime: exp(10), concurrency: 4 } },
       ],
       edges: [{ id: "e1", from: "client", to: "api" }],
     },
@@ -74,7 +74,7 @@ describe("evaluate", () => {
     const design = {
       components: [
         { id: "client", kind: "client" as const, params: { rps: 50 } },
-        { id: "web", kind: "service" as const, params: { serviceTime: exp(10) } },
+        { id: "web", kind: "service" as const, params: { serviceTime: exp(10), concurrency: 20 } },
       ],
       edges: [{ id: "e1", from: "client", to: "web" }],
     };
@@ -135,18 +135,29 @@ describe("evaluate", () => {
       expect(byId(e, "slow-fast").passed).toBe(false);
     });
 
-    it("checks cost and the deepest queue of a component", () => {
-      const e = evaluate(
-        scenario({
-          objectives: [
-            { id: "cheap", kind: "cost", maxPoints: 1 },
-            { id: "afford", kind: "cost", maxPoints: 100 },
-            { id: "shallow", kind: "max-queue-depth", component: "api", max: 0 },
-            { id: "deep-ok", kind: "max-queue-depth", component: "api", max: 100 },
+    it("checks cost and the deepest backlog of a Queue", () => {
+      const withQueue = scenario({
+        availableComponents: ["service", "queue"],
+        design: {
+          components: [
+            { id: "client", kind: "client", params: { rps: 50 } },
+            { id: "api", kind: "service", params: { serviceTime: exp(10), concurrency: 4 } },
+            { id: "jobs", kind: "queue", params: { serviceTime: exp(1) } }, // nothing consumes it, so it only grows
           ],
-        }),
-      );
-      expect(e.cost).toBe(designCost(scenario().design));
+          edges: [
+            { id: "e1", from: "client", to: "api" },
+            { id: "e2", from: "api", to: "jobs" },
+          ],
+        },
+        objectives: [
+          { id: "cheap", kind: "cost", maxPoints: 1 },
+          { id: "afford", kind: "cost", maxPoints: 100 },
+          { id: "shallow", kind: "max-queue-depth", component: "jobs", max: 0 },
+          { id: "deep-ok", kind: "max-queue-depth", component: "jobs", max: 100_000 },
+        ],
+      });
+      const e = evaluate(withQueue);
+      expect(e.cost).toBe(designCost(withQueue.design));
       expect(e.objectives.map((o) => o.passed)).toEqual([false, true, false, true]);
     });
 
@@ -197,19 +208,25 @@ describe("evaluate", () => {
       expect(diagnosis.levers).toContain("add-capacity");
     });
 
-    it("suggests a shorter queue when the requests spend most of their latency waiting in it", () => {
+    it("suggests a smaller Queue when the requests spend most of their latency waiting in it", () => {
       const waiting = scenario({
+        availableComponents: ["service", "queue"],
         design: {
           components: [
             { id: "client", kind: "client", params: { rps: 1000 } },
-            { id: "api", kind: "service", params: { serviceTime: exp(10), concurrency: 4, queueCapacity: 1000 } },
+            { id: "line", kind: "queue", params: { mode: "sync", serviceTime: exp(0.1), concurrency: 200, maxMessages: 100_000 } },
+            { id: "api", kind: "service", params: { serviceTime: exp(10), concurrency: 4 } },
           ],
-          edges: [{ id: "e1", from: "client", to: "api" }],
+          edges: [
+            { id: "e0", from: "client", to: "line" },
+            { id: "e1", from: "line", to: "api" },
+          ],
         },
       });
       const { diagnosis, latencyBreakdowns } = evaluate(waiting);
-      expect(latencyBreakdowns["fast"]!.components[0]).toMatchObject({ id: "api" });
-      expect(diagnosis.levers).toContain("shrink-queue");
+      expect(latencyBreakdowns["fast"]!.components[0]).toMatchObject({ id: "line" });
+      expect(diagnosis.bottleneck).toMatchObject({ component: "api" });
+      expect(diagnosis.levers).toContain("shrink-message-queue");
     });
 
     it("finds none when the Design is healthy", () => {
@@ -256,7 +273,7 @@ describe("evaluate at scale", () => {
       design: {
         components: [
           { id: "client", kind: "client", params: { rps: 1000 } },
-          { id: "api", kind: "service", params: { instances: 20_000, concurrency: 10, queueCapacity: 100, serviceTime: { meanMs: 5 } } },
+          { id: "api", kind: "service", params: { instances: 20_000, concurrency: 10, serviceTime: { meanMs: 5 } } },
         ],
         edges: [{ id: "e1", from: "client", to: "api" }],
       },

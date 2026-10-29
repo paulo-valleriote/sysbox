@@ -45,7 +45,6 @@
         "params": {
           "instances": 2,
           "concurrency": 8,
-          "queueCapacity": 500,
           "serviceTime": {
             "meanMs": 15
           }
@@ -56,7 +55,6 @@
         "kind": "database",
         "params": {
           "concurrency": 16,
-          "queueCapacity": 500,
           "serviceTime": {
             "meanMs": 8
           }
@@ -111,11 +109,11 @@
       "description": "At least 97% of checkouts succeed"
     },
     {
-      "id": "db-calm",
+      "id": "orders-calm",
       "kind": "max-queue-depth",
-      "component": "db",
+      "component": "orders",
       "max": 300,
-      "description": "The database queue never gets deep"
+      "description": "The order backlog stays bounded"
     },
     {
       "id": "budget",
@@ -151,7 +149,6 @@
         "params": {
           "instances": 6,
           "concurrency": 8,
-          "queueCapacity": 500,
           "serviceTime": {
             "meanMs": 15
           }
@@ -185,7 +182,6 @@
         "kind": "database",
         "params": {
           "concurrency": 32,
-          "queueCapacity": 500,
           "serviceTime": {
             "meanMs": 8
           }

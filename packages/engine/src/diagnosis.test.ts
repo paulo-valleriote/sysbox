@@ -15,33 +15,43 @@ const stats = (over: Partial<ComponentStats> = {}): ComponentStats => ({
 });
 
 /** Mean latency of slow requests, split at one Component into waiting and service. */
-const breakdown = (waitMs: number, serviceMs: number): LatencyBreakdown => ({
+const breakdown = (waitMs: number, serviceMs: number, id = "line"): LatencyBreakdown => ({
   requests: 10,
   meanMs: waitMs + serviceMs,
-  components: [{ id: "api", waitMs, serviceMs }],
+  components: [{ id, waitMs, serviceMs }],
   otherMs: 0,
 });
 
 describe("diagnose levers", () => {
-  it("suggests a shorter queue or earlier shedding when waiting dominates the bottleneck's latency", () => {
-    const d = diagnose({ api: stats() }, { api: "service" }, [breakdown(5790, 20)]);
+  it("suggests a Queue in front of a Component that turns requests away", () => {
+    const d = diagnose({ api: stats({ rejected: 40 }) }, { api: "service" });
+    expect(d.bottleneck).toMatchObject({ component: "api", problem: "rejecting" });
+    expect(d.levers).toContain("add-queue");
+  });
+
+  it("does not suggest a Queue when the Component is only saturated, or is itself a Queue", () => {
+    expect(diagnose({ api: stats() }, { api: "service" }).levers).not.toContain("add-queue");
+    expect(diagnose({ api: stats({ rejected: 40 }) }, { api: "queue" }).levers).not.toContain("add-queue");
+  });
+
+  it("suggests a smaller Queue when waiting in a Queue dominates the latency", () => {
+    const d = diagnose({ api: stats() }, { api: "service", line: "queue" }, [breakdown(5790, 20)]);
     expect(d.bottleneck).toMatchObject({ component: "api" });
-    expect(d.levers).toContain("shrink-queue");
-  });
-
-  it("suggests the message-queue variant for a queue", () => {
-    const d = diagnose({ api: stats() }, { api: "queue" }, [breakdown(5790, 20)]);
     expect(d.levers).toContain("shrink-message-queue");
-    expect(d.levers).not.toContain("shrink-queue");
   });
 
-  it("does not suggest it when the bottleneck's latency is mostly service time", () => {
-    const d = diagnose({ api: stats() }, { api: "service" }, [breakdown(20, 5790)]);
-    expect(d.levers).not.toContain("shrink-queue");
+  it("does not suggest it when the latency is mostly service time", () => {
+    const d = diagnose({ api: stats() }, { api: "service", line: "queue" }, [breakdown(20, 5790)]);
+    expect(d.levers).not.toContain("shrink-message-queue");
   });
 
   it("does not suggest it without a latency breakdown", () => {
-    const d = diagnose({ api: stats() }, { api: "service" });
-    expect(d.levers).not.toContain("shrink-queue");
+    const d = diagnose({ api: stats() }, { api: "service", line: "queue" });
+    expect(d.levers).not.toContain("shrink-message-queue");
+  });
+
+  it("ignores waiting that is not in a Queue", () => {
+    const d = diagnose({ api: stats() }, { api: "service" }, [breakdown(5790, 20, "api")]);
+    expect(d.levers).not.toContain("shrink-message-queue");
   });
 });

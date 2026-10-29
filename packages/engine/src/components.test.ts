@@ -114,7 +114,7 @@ describe("Cache correctness", () => {
       components: [
         { id: "client", kind: "client", params: { rps: 100 } },
         { id: "cache", kind: "cache", params: { serviceTime: exp(1), concurrency: 8, maxKeys: 100 } },
-        { id: "db", kind: "database", params: { serviceTime: { meanMs: 1000, distribution: "exponential" }, queueCapacity: 0 } },
+        { id: "db", kind: "database", params: { serviceTime: { meanMs: 1000, distribution: "exponential" } } },
       ],
       edges: [
         { id: "e1", from: "client", to: "cache" },
@@ -141,21 +141,21 @@ describe("Cache correctness", () => {
 describe("Database", () => {
   it("spreads reads over read replicas, which multiplies read capacity", () => {
     const run = (readReplicas: number) =>
-      simulate(clientToDb({ readReplicas, queueCapacity: 20 }, 250), {
+      simulate(clientToDb({ readReplicas, concurrency: 50, serviceTime: exp(100) }, 1000), {
         seed: 1,
-        durationMs: 60_000,
+        durationMs: 20_000,
         requestClasses: mix(0),
       });
-    const alone = run(0); // one server: 100 rps against 250 rps
-    const replicated = run(2); // three servers: 300 rps against 250 rps
+    const alone = run(0); // 500 rps of capacity against 1000 rps
+    const replicated = run(2); // 1500 rps of capacity against 1000 rps
     expect(alone.requests.failed / alone.requests.generated).toBeGreaterThan(0.4);
     expect(replicated.requests.failed / replicated.requests.generated).toBeLessThan(0.02);
-    expect(replicated.components.db!.utilization).toBeGreaterThan(0.7);
-    expect(replicated.components.db!.utilization).toBeLessThan(0.9);
+    expect(replicated.components.db!.utilization).toBeGreaterThan(0.55);
+    expect(replicated.components.db!.utilization).toBeLessThan(0.8);
   });
 
   it("sends writes to the primary only, so replicas do not help write-heavy load", () => {
-    const result = simulate(clientToDb({ readReplicas: 3, queueCapacity: 20 }, 150), {
+    const result = simulate(clientToDb({ readReplicas: 3 }, 150), {
       seed: 2,
       durationMs: 60_000,
       requestClasses: mix(1),
@@ -230,7 +230,7 @@ describe("Queue and Worker", () => {
     expect(result.requests.failed).toBeGreaterThan(500);
     expect(result.components.queue!.rejected).toBe(result.requests.failed);
     expect(sim.snapshot().components.queue!.queueDepth).toBeLessThanOrEqual(200);
-    expect(sim.snapshot().components.queue!.queueCapacity).toBe(200 + 1000); // backlog + enqueue waiting room
+    expect(sim.snapshot().components.queue!.queueCapacity).toBe(200);
   });
 
   it("keeps up when workers match the arrival rate", () => {
@@ -265,7 +265,7 @@ describe("Queue and Worker", () => {
 
 describe("live Database replicas", () => {
   it("measures utilization from the moment a replica exists", () => {
-    const sim = createSimulation(clientToDb({}, 50), { seed: 1, requestClasses: mix(1) });
+    const sim = createSimulation(clientToDb({ concurrency: 10 }, 500), { seed: 1, requestClasses: mix(1) });
     sim.advanceTo(50_000); // primary only, ~50% busy
     sim.setParams("db", { readReplicas: 1 }); // the idle replica doubles... adds half the capacity
     sim.advanceTo(100_000);
