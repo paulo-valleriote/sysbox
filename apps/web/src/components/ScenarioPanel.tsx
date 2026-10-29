@@ -1,6 +1,8 @@
 import type { Objective, Scenario } from "@sysbox/schema";
 import type { LatencyBreakdown, ObjectiveResult } from "@sysbox/engine";
-import { formatObjectiveActual, formatObjectiveLimit, formatObjectiveValue, liveStatus, objectiveLimit, whereTheTimeWent } from "../model/evaluation";
+import { objectiveState } from "../model/objective-state";
+import { useEffect, useRef, useState } from "react";
+import { formatDuration, formatObjectiveActual, formatObjectiveLimit, formatObjectiveValue, liveStatus, objectiveLimit, whereTheTimeWent } from "../model/evaluation";
 import { formatClock } from "../model/run-bar";
 import { expectedTraffic } from "../model/expected-traffic";
 import { describeTimeline } from "../model/timeline-events";
@@ -21,11 +23,13 @@ function scope(objective: Objective): string {
 /** 12.34 req/s -> 12.3 req/s. */
 const rounded = (value: number) => Math.round(value * 10) / 10;
 
-/** 12 ms, 3.4 ms: a fraction only where it matters. */
-const ms = (value: number) => `${value >= 10 ? Math.round(value) : +value.toFixed(1)} ms`;
+const ms = formatDuration;
+
+/** The Diagnosis names the few levers worth trying first; the rest wait behind a disclosure. */
+const MAX_LEVERS = 3;
 
 function Breakdown({ breakdown, limit }: { breakdown: LatencyBreakdown; limit: number }) {
-  const { t } = usePrefs();
+  const { t, locale } = usePrefs();
   const verdict = whereTheTimeWent(breakdown);
   const rows = [
     ...breakdown.components.map((c) => ({ key: c.id, name: c.id, total: c.waitMs + c.serviceMs, detail: [t("scenario.breakdown.waiting", { ms: ms(c.waitMs) }), t("scenario.breakdown.service", { ms: ms(c.serviceMs) })].join(" · ") })),
@@ -33,7 +37,7 @@ function Breakdown({ breakdown, limit }: { breakdown: LatencyBreakdown; limit: n
   ];
   return (
     <div className="breakdown">
-      <h4>{t("scenario.breakdown.title", { count: breakdown.requests, limit: ms(limit), mean: ms(breakdown.meanMs) })}</h4>
+      <h4>{t("scenario.breakdown.title", { count: breakdown.requests.toLocaleString(locale), limit: ms(limit), mean: ms(breakdown.meanMs) })}</h4>
       <ul>
         {rows.map((row) => (
           <li key={row.key}>
@@ -102,10 +106,12 @@ interface Props {
   live?: LiveRun;
   evaluation: EvaluationControls;
   onReset(): void;
+  /** Selects a Component on the canvas, so the Diagnosis can point at it. */
+  onSelect?(componentId: string): void;
 }
 
 /** The brief of the Scenario being played, its Objectives and the result of the last Evaluation. */
-export function ScenarioPanel({ scenario, live, evaluation, onReset }: Props) {
+export function ScenarioPanel({ scenario, live, evaluation, onReset, onSelect }: Props) {
   const { t } = usePrefs();
   const { report, running } = evaluation;
   const results = new Map<string, ObjectiveResult>(report?.status === "done" ? report.objectives.map((r) => [r.id, r]) : []);
@@ -115,38 +121,78 @@ export function ScenarioPanel({ scenario, live, evaluation, onReset }: Props) {
   const met = report?.status === "done" ? report.objectives.filter((r) => r.passed).length : 0;
   const traffic = expectedTraffic(scenario);
 
+  // The brief has done its job once the learner runs or evaluates; it folds away, and opens again on a restart.
+  const started = (live?.now ?? 0) > 0 || report !== null;
+  const [briefOpen, setBriefOpen] = useState(true);
+  const folded = useRef(false);
+  useEffect(() => {
+    if (started && !folded.current) {
+      folded.current = true;
+      setBriefOpen(false);
+    } else if (!started) {
+      folded.current = false;
+      setBriefOpen(true);
+    }
+  }, [started]);
+
   return (
     <section className="scenario-panel" aria-label={scenario.title}>
-      <h2>{scenario.title}</h2>
+      <header className="scenario-head">
+        <h2>{scenario.title}</h2>
+        <div className="row">
+          <button type="button" className="primary" aria-disabled={running} onClick={running ? undefined : evaluation.run}>
+            {running ? t("scenario.evaluating") : t("scenario.evaluate")}
+          </button>
+          <ResetControl label={t("scenario.reset")} title={t("reset.scenario.title")} message={t("reset.scenario.message")} onConfirm={onReset} />
+        </div>
+        <div className="result" role="status" aria-live="polite">
+          {report === null && !running && !finished && <p className="hint">{t("scenario.notEvaluated")}</p>}
+          {report?.status === "failed" && <p className="bad">{t("scenario.failed", { message: report.failure === undefined ? report.message : t(`failure.${report.failure.code}`, report.failure.params) })}</p>}
+          {report?.status === "done" && (
+            <p className="result-line">
+              <strong className={report.passed ? "ok" : "bad"}>
+                {report.passed ? t("scenario.passed") : t("scenario.failedCount", { met, total: report.objectives.length })}
+              </strong>
+              <span className="hint">{t("scenario.cost", { points: Math.round(report.cost) })}</span>
+            </p>
+          )}
+          {/* Said once with the result; the Diagnosis below is the same sentence for those who read the page. */}
+          {report?.status === "done" && report.diagnosis.bottleneck !== null && (
+            <p className="sr-only">{t(`scenario.bottleneck.${report.diagnosis.bottleneck.problem}`, { component: report.diagnosis.bottleneck.component })}</p>
+          )}
+        </div>
+      </header>
 
-      <div className="row">
-        <button type="button" className="primary" disabled={running} onClick={evaluation.run}>
-          {running ? t("scenario.evaluating") : t("scenario.evaluate")}
-        </button>
-        <ResetControl label={t("scenario.reset")} title={t("reset.scenario.title")} message={t("reset.scenario.message")} onConfirm={onReset} />
-      </div>
-
-      <details className="scenario-section" open>
-        <summary>{t("scenario.brief")}</summary>
-        <p>{scenario.description}</p>
-      </details>
-
-      <details className="scenario-section" open>
-        <summary>{t("scenario.traffic")}</summary>
-        {traffic.every((row) => row.peakRps === 0) ? (
-          <p className="hint">{t("scenario.traffic.none")}</p>
-        ) : (
-          <ul className="traffic">
-            {traffic.map((row) => (
-              <li key={row.class}>
-                {row.fromRps === row.peakRps
-                  ? t("scenario.traffic.flat", { class: row.class, rps: rounded(row.fromRps) })
-                  : t("scenario.traffic.range", { class: row.class, from: rounded(row.fromRps), peak: rounded(row.peakRps) })}
-              </li>
+      {report?.status === "done" && report.diagnosis.bottleneck !== null && (
+        <div className="diagnosis">
+          <p><strong>{t(`scenario.bottleneck.${report.diagnosis.bottleneck.problem}`, { component: report.diagnosis.bottleneck.component })}</strong></p>
+          {onSelect !== undefined && (
+            <button type="button" onClick={() => onSelect(report.diagnosis.bottleneck!.component)}>
+              {t("scenario.bottleneck.select", { component: report.diagnosis.bottleneck.component })}
+            </button>
+          )}
+          <h4>{t("scenario.levers")}</h4>
+          <ul>
+            {report.diagnosis.levers.slice(0, MAX_LEVERS).map((lever) => (
+              <li key={lever}>{t(`lever.${lever}`)}</li>
             ))}
           </ul>
-        )}
-        <p className="hint">{t("scenario.traffic.hint")}</p>
+          {report.diagnosis.levers.length > MAX_LEVERS && (
+            <details className="more-levers">
+              <summary>{t("scenario.levers.more", { count: report.diagnosis.levers.length - MAX_LEVERS })}</summary>
+              <ul>
+                {report.diagnosis.levers.slice(MAX_LEVERS).map((lever) => (
+                  <li key={lever}>{t(`lever.${lever}`)}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+      )}
+
+      <details className="scenario-section" open={briefOpen} onToggle={(event) => setBriefOpen(event.currentTarget.open)}>
+        <summary>{t("scenario.brief")}</summary>
+        <p>{scenario.description}</p>
       </details>
 
       <details className="scenario-section" open>
@@ -163,7 +209,7 @@ export function ScenarioPanel({ scenario, live, evaluation, onReset }: Props) {
               scope: objective.class === undefined ? "" : t("objective.help.scope", { class: objective.class }),
             });
             return (
-              <li key={objective.id} className={result === undefined ? (status === "within" ? "live-within" : status === "over" ? "live-over" : "pending") : result.passed ? "pass" : "fail"}>
+              <li key={objective.id} className={objectiveState(result, measured, finished)}>
                 <span className="objective-name">
                   {objective.description ?? t(`objective.${objective.kind}`)}
                   {where !== "" && <span className="hint"> ({where})</span>}
@@ -201,29 +247,23 @@ export function ScenarioPanel({ scenario, live, evaluation, onReset }: Props) {
         <p className="hint">{t("scenario.timeline.hint")}</p>
       </details>
 
-      <div role="status" aria-live="polite">
-        {report === null && !running && !finished && <p className="hint">{t("scenario.notEvaluated")}</p>}
-        {report?.status === "failed" && <p className="bad">{t("scenario.failed", { message: report.failure === undefined ? report.message : t(`failure.${report.failure.code}`, report.failure.params) })}</p>}
-        {report?.status === "done" && (
-          <>
-            <p className={report.passed ? "ok" : "bad"}>
-              {report.passed ? t("scenario.passed") : t("scenario.failedCount", { met, total: report.objectives.length })}
-            </p>
-            <p className="hint">{t("scenario.cost", { points: Math.round(report.cost) })}</p>
-            {report.diagnosis.bottleneck !== null && (
-              <>
-                <p>{t(`scenario.bottleneck.${report.diagnosis.bottleneck.problem}`, { component: report.diagnosis.bottleneck.component })}</p>
-                <h4>{t("scenario.levers")}</h4>
-                <ul>
-                  {report.diagnosis.levers.map((lever) => (
-                    <li key={lever}>{t(`lever.${lever}`)}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </>
+      <details className="scenario-section">
+        <summary>{t("scenario.traffic")}</summary>
+        {traffic.every((row) => row.peakRps === 0) ? (
+          <p className="hint">{t("scenario.traffic.none")}</p>
+        ) : (
+          <ul className="traffic">
+            {traffic.map((row) => (
+              <li key={row.class}>
+                {row.fromRps === row.peakRps
+                  ? t("scenario.traffic.flat", { class: row.class, rps: rounded(row.fromRps) })
+                  : t("scenario.traffic.range", { class: row.class, from: rounded(row.fromRps), peak: rounded(row.peakRps) })}
+              </li>
+            ))}
+          </ul>
         )}
-      </div>
+        <p className="hint">{t("scenario.traffic.hint")}</p>
+      </details>
     </section>
   );
 }

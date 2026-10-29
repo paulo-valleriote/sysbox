@@ -27,7 +27,7 @@ const TRANSLATIONS: Partial<Record<Locale, Record<string, Translated>>> = {
       objectives: {
         "browse-fast": "99% das páginas do catálogo em até 250 ms",
         "orders-served": "Pelo menos 97% dos checkouts dão certo",
-        "db-calm": "A fila do banco nunca fica muito cheia",
+        "orders-calm": "A fila de pedidos continua limitada",
       },
     },
     "upload-pipeline": {

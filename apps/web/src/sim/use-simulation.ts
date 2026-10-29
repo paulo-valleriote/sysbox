@@ -5,7 +5,7 @@ import { DelayedSnapshots, hopDepths } from "./delayed-view";
 import { ParticleTracker, travelMsAt, type Flash, type TrackedParticle } from "./particles";
 import type { Frame } from "./runner";
 import type { FromWorker, ToWorker } from "./protocol";
-import { DEFAULT_SPEED } from "./speeds";
+import { defaultSpeed } from "./speeds";
 
 export interface HistoryPoint {
   t: number;
@@ -32,7 +32,7 @@ export interface SimulationControls {
   play(): void;
   pause(): void;
   reset(): void;
-  /** Paused at time 0 with speed, pressure and pause-on-events back at their defaults. */
+  /** Paused at time 0 with speed (5× on a Scenario, 0.5× on the Playground), pressure and pause-on-events back at their defaults. */
   restoreDefaults(): void;
   /** Advances one small slice of simulated time while paused. */
   step(): void;
@@ -47,13 +47,14 @@ export function useSimulation(design: Design, requestClasses: RequestClassInput[
   const tracker = useRef(new ParticleTracker());
   const delayed = useRef(new DelayedSnapshots());
   const depths = useRef(hopDepths(design));
-  const speedRef = useRef(DEFAULT_SPEED);
+  const startSpeed = defaultSpeed(scenario !== null);
+  const speedRef = useRef(startSpeed);
   const [shown, setShown] = useState<Snapshot | null>(null);
   const [frame, setFrame] = useState<Frame | null>(null);
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [picture, setPicture] = useState<{ particles: TrackedParticle[]; flashes: Flash[] }>({ particles: [], flashes: [] });
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeedState] = useState(DEFAULT_SPEED);
+  const [speed, setSpeedState] = useState(startSpeed);
   const [pressure, setPressureState] = useState(1);
   const [pauseOnEvents, setPauseOnEventsState] = useState(false);
 
@@ -99,7 +100,7 @@ export function useSimulation(design: Design, requestClasses: RequestClassInput[
       tracker.current.ingest(frame.trace);
     };
     worker.postMessage({ type: "init", ...initial.current } satisfies ToWorker);
-    worker.postMessage({ type: "speed", value: DEFAULT_SPEED } satisfies ToWorker);
+    worker.postMessage({ type: "speed", value: startSpeed } satisfies ToWorker);
     return () => {
       worker.terminate();
       workerRef.current = null;
@@ -148,6 +149,9 @@ export function useSimulation(design: Design, requestClasses: RequestClassInput[
       return;
     }
     send({ type: "scenario", scenario });
+    const next = defaultSpeed(scenario !== null);
+    setSpeedState(next);
+    send({ type: "speed", value: next });
   }, [scenario, send]);
 
   return {
@@ -171,12 +175,12 @@ export function useSimulation(design: Design, requestClasses: RequestClassInput[
     reset: () => send({ type: "reset" }),
     restoreDefaults: () => {
       setPlaying(false);
-      setSpeedState(DEFAULT_SPEED);
+      setSpeedState(defaultSpeed(scenario !== null));
       setPressureState(1);
       setPauseOnEventsState(false);
       send({ type: "pause" });
       send({ type: "reset" });
-      send({ type: "speed", value: DEFAULT_SPEED });
+      send({ type: "speed", value: defaultSpeed(scenario !== null) });
       send({ type: "pressure", value: 1 });
       send({ type: "pause-on-events", value: false });
     },

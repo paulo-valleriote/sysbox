@@ -9,9 +9,11 @@ colors:
   hairline: "#d5dae1"
   signal-blue: "#2557d6"
   signal-blue-text: "#ffffff"
+  signal-blue-text-night: "#0d1117"
   cool-green: "#1e7a48"
   warm-amber: "#d9961a"
   hot-red: "#c42a2a"
+  warm-amber-text: "#1c2128"
   warn-wash: "#fff4d6"
   error-wash: "#fde3e3"
   bench-night: "#12151a"
@@ -20,6 +22,7 @@ colors:
   ink-muted-night: "#9aa4b2"
   hairline-night: "#323a45"
   signal-blue-night: "#6c93ff"
+  particle-night: "#8fb0ff"
   cool-green-night: "#4cc585"
   warm-amber-night: "#f0b13a"
   hot-red-night: "#ff6b6b"
@@ -27,9 +30,10 @@ colors:
 typography:
   display:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "28px"
-    fontWeight: 700
-    lineHeight: 1.2
+    fontSize: "88px"
+    fontWeight: 800
+    lineHeight: 0.95
+    letterSpacing: "-0.04em"
   headline:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "20px"
@@ -121,7 +125,7 @@ O sistema é tátil e confiante onde há ação (primário preenchido, seleção
 - Cor = estado (cool/warm/hot) ou controle (azul), nunca ornamento.
 - Densidade alta: 13px para rótulos e corpo secundário, números sempre tabulares.
 - Profundidade por camadas tonais (fundo vs. painel) e linhas de 1px; sombra só em flutuantes.
-- Cada Component do canvas tem identidade pela forma (cilindro: Database e Object Storage; pílula: Queue; retângulo arredondado: o resto), nunca pela cor; a cor só diz carga.
+- Cada Component do canvas tem a família pela forma (portão: Client, Load Balancer, API Gateway, WAF, CDN; cilindro: Database, Object Storage, Cache, Search, Secrets; pílula: Queue; retângulo arredondado: Service, Worker, Serverless Function, External API), nunca pela cor; a cor só diz carga.
 - Movimento só quando informa: pulso do relógio, flash de rejeição, preenchimento de medidores.
 
 ## Colors
@@ -129,11 +133,11 @@ O sistema é tátil e confiante onde há ação (primário preenchido, seleção
 Paleta fria e contida, azul único de acento, três cores de estado.
 
 ### Primary
-- **Signal Blue** (#2557d6 claro / #6c93ff escuro): botão primário, foco, seleção, aba ativa, partículas de request, valores alterados. O único acento de controle.
+- **Signal Blue** (#2557d6 claro / #6c93ff escuro): botão primário, foco, seleção, aba ativa, partículas de request, valores alterados. O único acento de controle. No tema escuro o texto sobre ele é #0d1117 e as partículas de request usam #8fb0ff, mais claro, para ler sobre o canvas.
 
 ### Secondary (estado)
 - **Cool Green** (#1e7a48 / #4cc585): dentro do limite, Objective passando, medidor folgado.
-- **Warm Amber** (#d9961a / #f0b13a): pressão, aviso, medidor quase cheio.
+- **Warm Amber** (#d9961a / #f0b13a): pressão, aviso, medidor quase cheio. Texto sobre Warm é sempre Ink claro (#1c2128) nos dois temas.
 - **Hot Red** (#c42a2a / #ff6b6b): falha, Objective reprovado, ação destrutiva, request falho.
 
 ### Neutral
@@ -145,12 +149,12 @@ Paleta fria e contida, azul único de acento, três cores de estado.
 - **Warn Wash** (#fff4d6 / #3b3115) e **Error Wash** (#fde3e3 / #432020): fundos de lint e avisos.
 
 ### Component shapes
-A forma diz o tipo do Component; a cor só diz carga (cool, warm, hot). O cartão não tem cor de categoria: a borda é Hairline e passa a Warm ou Hot conforme a carga.
+A forma diz a família do Component (o rótulo em caixa-alta diz o tipo); a cor só diz carga (cool, warm, hot). O cartão não tem cor de categoria: a borda é Hairline e passa a Warm ou Hot conforme a carga. Depois de uma Evaluation, o Component apontado como gargalo ganha borda Hot e a etiqueta "bottleneck" no topo (cor mais texto), e escreve a causa no próprio nó: "waiting X" e "service Y" (tempo que as requisições lentas passaram na fila e sendo atendidas).
 
 ### Named Rules
 **The State-Only Color Rule.** Verde, âmbar e vermelho aparecem só para dizer algo sobre o estado da simulação. Nunca como decoração de categoria.
 **The One Control Blue Rule.** Há um único azul de controle por tema; novos acentos não entram.
-**The Shape Is Identity Rule.** A categoria de um Component se lê na forma (e no glifo da paleta); nunca em uma cor própria.
+**The Shape Is Family Rule.** A família de um Component se lê na forma (e no glifo da paleta); nunca em uma cor própria. São quatro silhuetas; uma família nova pede uma forma nova, não uma cor.
 **The Stripe Is Meaning Rule.** A faixa lateral só existe quando carrega significado: resultado do Objective (cumprido, não cumprido, dentro, acima) e campo alterado em relação ao padrão. Nunca como ornamento.
 
 ## Typography
@@ -161,7 +165,7 @@ A forma diz o tipo do Component; a cor só diz carga (cool, warm, hot). O cartã
 **Character:** neutra e nativa; a hierarquia vem de peso, caixa-alta pequena e números tabulares, não de famílias diferentes.
 
 ### Hierarchy
-- **Display** (700, 28px, 1.2): título da Home.
+- **Display** (800, `clamp(44px, 5.4vw, 88px)`, 0.95, -0.04em): só o título do palco da Home; a terceira linha é itálica. Títulos de banda da Home descem para 60px e 48px (700, -0.03em); o nome dentro dos nós do palco vai até 44px.
 - **Headline** (700, 20px, 1.2): título de telas internas (criar cenário); valores grandes (totais da barra e visão geral do cenário) usam 22px/700.
 - **Title** (600, 15–16px): títulos de seção, de cartão de cenário e nome do Component.
 - **Body** (400, 14px, 1.4): texto base. Texto corrido limitado a ~68ch.
@@ -169,11 +173,11 @@ A forma diz o tipo do Component; a cor só diz carga (cool, warm, hot). O cartã
 
 ### Named Rules
 **The Tabular Numbers Rule.** Todo número que muda ao vivo usa `font-variant-numeric: tabular-nums`.
-**The 13px Floor Rule.** Nada abaixo de 13px, exceto o glifo do ícone de informação.
+**The 13px Floor Rule.** Nada abaixo de 13px, nem o glifo do ícone de informação.
 
 ## Layout
 
-App em três colunas: paleta/menu (190px), canvas (1fr), inspetor/cenário (320px), sob uma barra de execução no topo. A barra quebra em linha, com grupos separados por divisores verticais. Telas de Home e Criar são colunas centradas (máx. 960px e 760px). Ritmo de espaçamento: 4, 8, 12, 16, 24. Abaixo de 900px tudo empilha: barra, paleta, canvas (mín. 320px de altura), inspetor. Alvos de toque sobem para 36–44px nas telas de leitura.
+App em três colunas: paleta/menu (190px), canvas (1fr), inspetor/cenário (320px), sob uma barra de execução no topo. A barra quebra em linha, com grupos separados por divisores verticais. A tela Criar é uma coluna centrada (máx. 760px) ao lado do menu de 220px; a Home ocupa a largura toda em três faixas, com a lista de cenários limitada a 1240px. Ritmo de espaçamento: 4, 8, 12, 16, 24. Abaixo de 900px tudo empilha: navegação em fila rolável, barra (que quebra em linhas), canvas (mín. 320px de altura), paleta como bandeja horizontal, inspetor, e por fim arquivo e preferências. Alvos de toque sobem para 36–44px nas telas de leitura.
 
 ## Elevation & Depth
 
@@ -189,7 +193,7 @@ Híbrido quieto. A profundidade primária é tonal: fundo (Bench Paper) sob pain
 
 ## Shapes
 
-Cantos suaves e curtos: 6px em botões, campos e itens; 8px em cartões, popovers e diálogos; 3–4px em chips, medidores e etiquetas; círculo para badges e ponto de pulso. Bordas de 1px em Hairline; faixas de 4px à esquerda para resultado (Objective) e campo alterado; cartões de Component têm borda de 2px. Grupos segmentados compartilham borda (margem -1px).
+Cantos suaves e curtos: 6px em botões, campos e itens; 8px em cartões, popovers e diálogos; 3–4px em chips, medidores e etiquetas; círculo para badges e ponto de pulso. Raios elípticos são geometria de forma, não tokens: o cilindro usa `50% / 14px` (a altura da tampa) e o flash de rejeição segue o contorno do nó com 3px a mais (11px, 31px/11px, 17px). Bordas de 1px em Hairline; faixas de 4px à esquerda para resultado (Objective) e campo alterado; cartões de Component têm borda de 2px. Grupos segmentados compartilham borda (margem -1px).
 
 ## Components
 
@@ -209,10 +213,25 @@ Tátil e confiante onde se age, quieto onde se lê.
 - **Error:** borda Hot Red e mensagem 13px vermelha. **Alterado:** barra de 3px em azul à esquerda e botão de reverter.
 
 ### Component card (canvas)
-Forma por tipo (retângulo de 8px, pílula ou cilindro), Panel White, borda de 2px, sombra de repouso. Tipo em caixa-alta 13px, nome 16px/600, `×N` das instâncias; a carga preenche a própria forma por baixo (cool/warm/hot) e "N% busy" só aparece em warm/hot. Fila e rejeitadas são etiquetas na borda, só acima de 0; badge circular no canto para avisos e erros. Selecionado: contorno azul 2px; origem de conexão: contorno tracejado.
+Forma por família (portão com 28px à esquerda e 8px à direita, retângulo de 8px, pílula ou cilindro), Panel White, borda de 2px, sombra de repouso. Uma régua de 1px em Ink Muted (marcas a 25, 50 e 75%) na borda direita faz do preenchimento um medidor. Tipo em caixa-alta 13px, nome 16px/600, `×N` das instâncias; a carga preenche a própria forma por baixo (cool/warm/hot) e "N% busy" só aparece em warm/hot. Fila e rejeitadas são etiquetas na borda, só acima de 0; badge circular no canto para avisos e erros. Selecionado: contorno azul 2px; origem de conexão: contorno tracejado.
 
 ### Navegação
-Abas verticais no menu lateral: item selecionado com tinta azul 16% e filete interno de 3px à esquerda. Abas do inspetor: sublinhado de 2px em azul. Itens da paleta levam um glifo pequeno da forma do Component.
+Abas verticais no menu lateral: item selecionado com tinta azul 16% e filete interno de 3px à esquerda. Abas do inspetor: sublinhado de 2px em azul, um só tab stop com setas, Home e End movendo e selecionando. Itens da paleta levam um glifo pequeno da forma do Component.
+
+### Info tip
+Um "i" em itálico serifado dentro de um círculo de 18px (borda 1px, Ink Muted), ao lado de um rótulo ou Objective; abre a explicação como texto na linha seguinte (Escape fecha). Na barra de execução o texto abre como painel flutuante (Panel White, 8px, Popover shadow) para não engordar a barra. A área de toque cresce além do círculo (5px, 15px em ponteiro grosso).
+
+### Scenario panel
+O cabeçalho (título, Evaluate, Restart scenario e o resultado em uma linha) fica fixo no topo do painel; Evaluate é o único botão primário numa Scenario (Play fica neutro). O Diagnosis (gargalo com botão "Select", e até 3 formas de aliviar; o resto fica em "N more ways") vem logo abaixo, antes das seções. Seções: Problem statement, Objectives e Follow-ups abertas; Expected traffic fechada, por ser referência. O Problem statement se recolhe sozinho no primeiro Play ou Evaluate e reabre ao reiniciar. No Diagnosis, o detalhamento do atraso é uma lista de linhas com barra de 6px em Hot (largura proporcional à média) e o total tabular à direita. Evaluate pausa a execução ao vivo: o relatório vale para a Timeline inteira. Uma Scenario abre a 5× (o Timeline dura minutos); o Playground, a 0.5×. Abaixo de 900px o cabeçalho deixa de ser fixo.
+
+### Objective strip
+Faixa sob a barra de execução, só em Scenario: um chip por Objective (nome, limite e o estado em palavras: cumprido, não cumprido, dentro/acima do limite, a medir), com borda 1px em Cool, Hot ou Hairline. Mantém a meta à vista enquanto o Design roda. Abaixo de 900px ela leva também o botão Evaluate (o do painel some), porque o painel fica muito abaixo do canvas.
+
+### Stage notices
+Pilha no topo do canvas, uma região `role="status"` sempre presente: conexão em andamento (azul), pausa com o motivo e "Resume", e a sugestão de Pressure do Playground ("Try 8×", dispensável, lembrada em `localStorage`). Avisos flutuantes usam Panel White com Popover shadow.
+
+### Brand mark
+Quatro silhuetas de Component (portão, cilindro, pílula, retângulo) em traço de 1.8px, uma delas preenchida como medidor, antes do nome "Sysbox" no topo da navegação. Monocromático: a cor continua sendo só estado.
 
 ### Scenario card / Objectives
 Cartão de 8px com borda; o cartão "seu cenário" usa borda tracejada. Objectives são linhas com faixa de 4px: verde passa, vermelho reprova, cinza pendente.
@@ -222,6 +241,16 @@ Trilho de 8px em Hairline, preenchimento azul, marcas de 2px; eventos em lista 1
 
 ### Confirm dialog
 `<dialog>` nativo, 8px, máx. 420px, padding 20px, ações alinhadas à direita.
+
+## Home
+
+A Persuade surface inside the bench: it may be louder than the tool, but it uses the same vocabulary. Three bands.
+
+- **Stage** (always dark, `color-scheme: dark` on `.hero`, ruler ticks on three edges): a scripted Design (Client, Service, Queue, Database, and a faded dashed "cache" bleeding off the right) built from the real node silhouettes at poster scale. One 16 s CSS loop (`@property` counters) raises the Pressure, heats the Service to hot, shows "bottleneck" and rejects, adds instances and cools it; color is still load only. The Client is a flat Signal Blue field. Headline is Display (above), type labels in italic caps, data lines italic 600. The two buttons take the gate silhouette (28px left, 10px right, 56px tall) and "Start now" is the Signal Blue fill. Rests on the bottleneck frame under `prefers-reduced-motion`.
+- **Blue band**: Signal Blue as a full field (text in `accent-text`), the three steps wired together by one line with a handle where each begins.
+- **Scenarios**: full-width rows, not cards. Each row pairs a map of the Scenario's starting Design (same silhouettes and handles, drawn by `DesignMap` from the real Design) on a dark ruled bench with the full description.
+
+Scale is the exception, not new tokens: radii up to 96px (gate) and sizes up to 88px exist only here.
 
 ## Do's and Don'ts
 

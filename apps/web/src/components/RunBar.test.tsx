@@ -91,6 +91,11 @@ describe("RunBar", () => {
     expect(screen.getByRole("combobox", { name: "Request mix" })).toBeInTheDocument();
   });
 
+  it("leaves the restart to the Scenario panel, whose wording is the Scenario's", () => {
+    setup(controls(), { onScenario: true });
+    expect(screen.queryByRole("button", { name: "Reset" })).not.toBeInTheDocument();
+  });
+
   it("hides Pressure and the mix on a Scenario", () => {
     setup(controls(), { onScenario: true });
     expect(screen.queryByRole("slider")).not.toBeInTheDocument();

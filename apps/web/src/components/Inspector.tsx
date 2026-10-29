@@ -7,7 +7,7 @@ import type { EditorAction, EditorState } from "../model/editor";
 import { summarizeDesign } from "../model/design-stats";
 import type { LintWarning } from "../model/lint";
 import { summaryOf } from "../model/component-summary";
-import { changedPaths, patchFor, paramFields, readPath, revertPatch, type ParamField } from "../model/param-fields";
+import { changedPaths, fieldPatch, paramFields, readPath, revertPatch, type ParamField } from "../model/param-fields";
 import { validateNumber } from "../model/validation";
 import { usePrefs } from "../prefs";
 import type { HistoryPoint } from "../sim/use-simulation";
@@ -121,6 +121,7 @@ function NumberField({
   value,
   onCommit,
   min,
+  max,
   suffix,
   integer,
   optional,
@@ -131,6 +132,7 @@ function NumberField({
   value: number | undefined;
   onCommit(value: number | undefined): void;
   min?: number;
+  max?: number;
   suffix?: string;
   integer?: boolean;
   optional?: boolean;
@@ -154,7 +156,7 @@ function NumberField({
           onChange={(event) => {
             const text = event.target.value;
             setDraft(text);
-            const check = validateNumber(text, { min, integer, optional }, locale);
+            const check = validateNumber(text, { min, max, integer, optional }, locale);
             setError(check.ok ? null : check.message);
             if (check.ok) onCommit(check.value);
           }}
@@ -240,7 +242,7 @@ function ComponentParameters({
           revert={revert}
           value={String(current)}
           options={field.options.map((value) => ({ value, label: t(`param.${field.id}.option.${value}` as MessageKey) }))}
-          onChange={(value) => set(patchFor(field.path, value))}
+          onChange={(value) => set(fieldPatch(field, value))}
         />
       );
     }
@@ -252,10 +254,11 @@ function ComponentParameters({
         revert={revert}
         value={current as number | undefined}
         min={field.min}
+        max={field.max}
         integer={field.integer}
         optional={field.optional}
         suffix={field.suffix}
-        onCommit={(value) => (value !== undefined || field.optional) && set(patchFor(field.path, value))}
+        onCommit={(value) => (value !== undefined || field.optional) && set(fieldPatch(field, value))}
       />
     );
   };
@@ -354,7 +357,11 @@ function Metrics({ component, history }: { component: Component; history: Histor
   const capacity = (
     <dl>
       <dt>{t("metrics.capacity")}</dt><dd>{summaryOf(component)}</dd>
-      <dt>{t("metrics.instances")}</dt><dd>{component.params.instances}</dd>
+      <dt>{t("metrics.instances")}</dt>
+      <dd>
+        {stats?.instances ?? component.params.instances}
+        {component.params.autoscale && ` / ${component.params.autoscale.maxInstances}`}
+      </dd>
     </dl>
   );
   if (!stats) {
@@ -370,8 +377,12 @@ function Metrics({ component, history }: { component: Component; history: Histor
     <div className="metrics">
       {capacity}
       <dl>
-        <dt>{t("metrics.busy")}</dt><dd>{stats.busy} / {stats.servers}</dd>
-        <dt>{t("metrics.queueDepth")}</dt><dd>{stats.queueDepth} / {stats.queueCapacity}</dd>
+        <dt>{t("metrics.busy")}</dt><dd>{+stats.busy.toFixed(1)} / {stats.servers}</dd>
+        {stats.queueCapacity > 0 && (
+          <>
+            <dt>{t("metrics.queueDepth")}</dt><dd>{stats.queueDepth} / {stats.queueCapacity}</dd>
+          </>
+        )}
         <dt>{t("metrics.arrivals")}</dt><dd>{stats.arrivals}</dd>
         <dt>{t("metrics.served")}</dt><dd>{stats.served}</dd>
         <dt>{t("metrics.rejected")}</dt><dd className={stats.rejected > 0 ? "bad" : undefined}>{stats.rejected}</dd>
@@ -395,8 +406,12 @@ function Metrics({ component, history }: { component: Component; history: Histor
       </dl>
       <h4>{t("metrics.utilizationChart")}</h4>
       <Sparkline label={t("metrics.utilizationOverTime")} max={1} values={series.map((s) => s?.utilization ?? 0)} />
-      <h4>{t("metrics.queueChart")}</h4>
-      <Sparkline label={t("metrics.queueOverTime")} values={series.map((s) => s?.queueDepth ?? 0)} />
+      {stats.queueCapacity > 0 && (
+        <>
+          <h4>{t("metrics.queueChart")}</h4>
+          <Sparkline label={t("metrics.queueOverTime")} values={series.map((s) => s?.queueDepth ?? 0)} />
+        </>
+      )}
     </div>
   );
 }

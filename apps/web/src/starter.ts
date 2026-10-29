@@ -4,7 +4,7 @@ import type { DesignInput } from "@sysbox/schema";
 export const STARTER_DESIGN: DesignInput = {
   components: [
     { id: "client", kind: "client", params: { rps: 80 } },
-    { id: "api", kind: "service", params: { instances: 2, concurrency: 4, serviceTime: { meanMs: 20 } } },
+    { id: "api", kind: "service", params: { instances: 3, concurrency: 4, serviceTime: { meanMs: 20 } } },
     {
       id: "cache",
       kind: "cache",
@@ -18,6 +18,9 @@ export const STARTER_DESIGN: DesignInput = {
     { id: "cache-db", from: "cache", to: "db" },
   ],
 };
+
+/** The Pressure the Playground suggests trying: the starter Design starts failing within seconds of it. */
+export const COACH_PRESSURE = 8;
 
 /** Every Component kind may be placed in the Playground. */
 export const PLAYGROUND_KINDS = [

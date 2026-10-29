@@ -29,8 +29,8 @@ describe("toMermaid", () => {
   it("draws a flowchart LR with the canvas shapes and edge labels", () => {
     expect(toMermaid(small).split("\n")).toEqual([
       "flowchart LR",
-      '  web("web (Client)")',
-      '  lb("lb (Load Balancer)")',
+      '  web{{"web (Client)"}}',
+      '  lb{{"lb (Load Balancer)"}}',
       '  api("Orders API (Service)")',
       '  jobs(["jobs (Queue)"])',
       '  db[("db (Database)")]',

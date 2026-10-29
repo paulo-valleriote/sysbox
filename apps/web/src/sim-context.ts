@@ -12,6 +12,10 @@ export interface SimView {
   warnings: LintWarning[];
   /** Component a keyboard connection started from. */
   connectFrom: string | null;
+  /** Component the last Evaluation names as the bottleneck. */
+  bottleneck: string | null;
+  /** Where the slow requests spent their time in the bottleneck, when the Evaluation measured it. */
+  bottleneckTiming: { waitMs: number; serviceMs: number } | null;
 }
 
 export const SimContext = createContext<SimView>({
@@ -21,6 +25,8 @@ export const SimContext = createContext<SimView>({
   flashes: [],
   warnings: [],
   connectFrom: null,
+  bottleneck: null,
+  bottleneckTiming: null,
 });
 
 export const useSimView = () => useContext(SimContext);

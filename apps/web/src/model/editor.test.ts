@@ -255,7 +255,7 @@ describe("editor", () => {
       edges: [{ id: "e1", from: "client", to: "api" }],
     });
     expect(state.positions.client!.x).toBeLessThan(state.positions.api!.x);
-    expect(state.design.components[1]).toMatchObject({ params: { instances: 1, queueCapacity: 1000 } });
+    expect(state.design.components[1]).toMatchObject({ params: { instances: 1, concurrency: 1 } });
   });
 });
 
@@ -308,4 +308,25 @@ describe("reset", () => {
     const reset = editorReducer(state, { type: "reset", initial: scenarioDesign });
     expect(reset.design).toEqual(scenarioDesign);
   });
+
+  describe("autoscaling and the Queue mode", () => {
+    const component = (state: EditorState) => state.design.components.find((c) => c.id === "api")!.params as { autoscale?: { minInstances: number; maxInstances: number } };
+
+    it("turns autoscaling on with the schema's defaults and off again by dropping the group", () => {
+      const on = run(createEditor(STARTER_DESIGN), { type: "set-params", id: "api", patch: { autoscale: { maxInstances: 8 } } });
+      expect(component(on).autoscale).toMatchObject({ minInstances: 1, maxInstances: 8 });
+      const off = run(on, { type: "set-params", id: "api", patch: { autoscale: undefined } });
+      expect(component(off).autoscale).toBeUndefined();
+    });
+
+    it("sets a Queue's mode, and keeps the Component as it was when the mode is not one of the two", () => {
+      const state = run(createEditor(STARTER_DESIGN), { type: "add", kind: "queue" });
+      const queue = state.design.components.find((c) => c.kind === "queue")!;
+      const mode = (s: EditorState) => (s.design.components.find((c) => c.id === queue.id)!.params as { mode?: string }).mode;
+      expect(mode(state)).toBe("async");
+      expect(mode(run(state, { type: "set-params", id: queue.id, patch: { mode: "sync" } }))).toBe("sync");
+      expect(mode(run(state, { type: "set-params", id: queue.id, patch: { mode: "bogus" } }))).toBe("async");
+    });
+  });
 });
+

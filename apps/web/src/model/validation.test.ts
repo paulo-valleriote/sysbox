@@ -13,6 +13,7 @@ describe("validateNumber", () => {
     expect(validateNumber("", {})).toEqual({ ok: false, message: "Enter a number." });
     expect(validateNumber("2.5", { integer: true })).toEqual({ ok: false, message: "Use a whole number." });
     expect(validateNumber("0", { min: 1 })).toEqual({ ok: false, message: "Must be at least 1." });
+    expect(validateNumber("1.5", { max: 1 })).toEqual({ ok: false, message: "Must be at most 1." });
     expect(validateNumber("-3", { min: 0, integer: true })).toEqual({ ok: false, message: "Must be at least 0." });
     expect(validateNumber("Infinity", {})).toEqual({ ok: false, message: "Enter a number." });
   });

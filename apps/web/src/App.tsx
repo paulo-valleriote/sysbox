@@ -6,10 +6,13 @@ import { CanvasPane } from "./components/CanvasPane";
 import { Home } from "./components/Home";
 import { Inspector } from "./components/Inspector";
 import { FileMenu } from "./components/FileMenu";
+import { ObjectiveStrip } from "./components/ObjectiveStrip";
 import { Palette } from "./components/Palette";
+import { StageNotices } from "./components/StageNotices";
 import { RunBar } from "./components/RunBar";
 import { ScenarioPanel } from "./components/ScenarioPanel";
 import { createAutosaver } from "./model/autosave";
+import { componentTiming } from "./model/evaluation";
 import { createEditor, editorReducer } from "./model/editor";
 import { indexedDbStore } from "./model/idb-store";
 import { totalClientRps } from "./model/design-stats";
@@ -28,6 +31,17 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName));
 }
 
+const COACH_KEY = "sysbox.coach.pressure";
+
+/** Remembered per browser, but the Playground works the same when storage is blocked. */
+function readCoachDismissed(): boolean {
+  try {
+    return localStorage.getItem(COACH_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 const CreateScenario = lazy(() => import("./components/CreateScenario").then((m) => ({ default: m.CreateScenario })));
 
 export function App() {
@@ -37,6 +51,7 @@ export function App() {
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const { t, locale } = usePrefs();
   const [view, setView] = useState<View>("home");
+  const [coachDismissed, setCoachDismissed] = useState(readCoachDismissed);
   const [trafficId, setTrafficId] = useState(TRAFFIC_PRESETS[0]!.id);
   const inScenario = view === "scenario" && scenario !== null;
   const editor = inScenario ? scenarioEditor : playground;
@@ -47,6 +62,15 @@ export function App() {
   const sim = useSimulation(editor.design, requestClasses, inScenario ? scenario : null);
   const evaluation = useEvaluation(inScenario ? scenario : null, scenarioEditor.design);
   const warnings = useMemo(() => lintDesign(editor.design, locale), [editor.design, locale]);
+
+  function dismissCoach() {
+    setCoachDismissed(true);
+    try {
+      localStorage.setItem(COACH_KEY, "1");
+    } catch {
+      /* the suggestion just returns on the next visit */
+    }
+  }
 
   function openScenario(next: Scenario) {
     setScenario(next);
@@ -134,6 +158,8 @@ export function App() {
   // A run belongs to the screen it was started on.
   useEffect(() => latest.current.sim.pause(), [view, scenario]);
 
+  const bottleneck = inScenario && evaluation.report?.status === "done" ? (evaluation.report.diagnosis.bottleneck?.component ?? null) : null;
+  const bottleneckTiming = bottleneck !== null && evaluation.report?.status === "done" ? componentTiming(evaluation.report.latencyBreakdowns, bottleneck) : null;
   const simView = useMemo<SimView>(
     () => ({
       snapshot: sim.shown ?? sim.frame?.snapshot ?? null,
@@ -142,9 +168,22 @@ export function App() {
       flashes: sim.flashes,
       warnings,
       connectFrom: editor.connectFrom,
+      bottleneck,
+      bottleneckTiming,
     }),
-    [sim.frame, sim.shown, sim.particles, sim.flashes, warnings, editor.connectFrom],
+    [sim.frame, sim.shown, sim.particles, sim.flashes, warnings, editor.connectFrom, bottleneck, bottleneckTiming],
   );
+
+  const localizedScenario = inScenario ? localizeScenario(scenario, locale) : null;
+  const liveRun = sim.frame?.timeline === undefined ? undefined : { now: sim.frame.snapshot.now, durationMs: sim.frame.timeline.durationMs, objectives: sim.frame.timeline.objectives };
+  // The report judges the whole Timeline, so the live run stops where the learner asked for it.
+  const evaluateAndPause = {
+    ...evaluation,
+    run: () => {
+      sim.pause();
+      evaluation.run();
+    },
+  };
 
   const nav = <AppNav view={view} onView={setView} scenarioTitle={scenario === null ? null : localizeScenario(scenario, locale).title} />;
 
@@ -205,22 +244,22 @@ export function App() {
           </div>
         </div>
         <main>
-          <ReactFlowProvider>
-            <CanvasPane editor={editor} dispatch={dispatch} />
-          </ReactFlowProvider>
-          {editor.connectFrom !== null && (
-            <div className="banner" role="status">
-              {t("banner.connecting", { from: editor.connectFrom })}
-            </div>
-          )}
+          {inScenario && <ObjectiveStrip scenario={localizedScenario!} live={liveRun} evaluated={evaluation.report?.status === "done" ? evaluation.report.objectives : undefined} evaluation={evaluateAndPause} />}
+          <div className="stage">
+            <ReactFlowProvider>
+              <CanvasPane editor={editor} dispatch={dispatch} />
+            </ReactFlowProvider>
+            <StageNotices sim={sim} connectFrom={editor.connectFrom} coach={!inScenario && !coachDismissed} onDismissCoach={dismissCoach} />
+          </div>
         </main>
         {inScenario ? (
           <div className="right">
             <ScenarioPanel
-              scenario={localizeScenario(scenario, locale)}
-              live={sim.frame?.timeline === undefined ? undefined : { now: sim.frame.snapshot.now, durationMs: sim.frame.timeline.durationMs, objectives: sim.frame.timeline.objectives }}
-              evaluation={evaluation}
+              scenario={localizedScenario!}
+              live={liveRun}
+              evaluation={evaluateAndPause}
               onReset={resetToInitial}
+              onSelect={(id) => dispatchScenario({ type: "select", selection: { kind: "component", id } })}
             />
             <Inspector editor={editor} dispatch={dispatch} history={sim.history} warnings={warnings} baseline={scenario.design} />
           </div>

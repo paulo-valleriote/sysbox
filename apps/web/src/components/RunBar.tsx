@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useReducer, useRef } from "react";
 import type { MessageKey } from "../i18n";
 import { errorSeverity, formatClock, formatPressure, totalRate } from "../model/run-bar";
 import type { SimulationControls } from "../sim/use-simulation";
@@ -6,6 +6,7 @@ import { SCENARIO_SPEED_PRESETS, SPEED_PRESETS, SPEEDS } from "../sim/speeds";
 import { usePrefs } from "../prefs";
 import { Throttle } from "../sim/throttle";
 import { TRAFFIC_PRESETS } from "../traffic";
+import { InfoTip } from "./InfoTip";
 import { ResetControl } from "./ResetControl";
 
 interface Props {
@@ -31,6 +32,13 @@ export function RunBar({ sim, trafficId, onTraffic, onReset, totalRps, onScenari
   const snapshot = sim.frame?.snapshot;
   const totals = useRef(new Throttle<typeof snapshot>(TOTALS_REFRESH_MS));
   const shown = snapshot === undefined ? undefined : totals.current.update(snapshot, performance.now());
+  // A snapshot the throttle held back is shown once its interval has passed, even if no frame follows (the run paused).
+  const [, refresh] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    if (snapshot === undefined || shown === snapshot) return;
+    const timer = setTimeout(refresh, TOTALS_REFRESH_MS);
+    return () => clearTimeout(timer);
+  }, [snapshot, shown]);
   const more = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const menu = more.current;
@@ -54,12 +62,13 @@ export function RunBar({ sim, trafficId, onTraffic, onReset, totalRps, onScenari
   return (
     <header className="runbar">
       <div className="group transport" role="group" aria-label={t("runbar.simulation")}>
-        <button type="button" className="primary" onClick={sim.playing ? sim.pause : sim.play} aria-keyshortcuts=" ">
+        <button type="button" className={onScenario ? undefined : "primary"} onClick={sim.playing ? sim.pause : sim.play} aria-keyshortcuts=" ">
           {sim.playing ? t("runbar.pause") : t("runbar.play")}
         </button>
         <button type="button" onClick={sim.step} disabled={sim.playing} title={t("runbar.step.help")}>{t("runbar.step")}</button>
-        <ResetControl label={t("runbar.reset")} title={t("reset.playground.title")} message={t("reset.playground.message")} onConfirm={onReset} />
+        {!onScenario && <ResetControl label={t("runbar.reset")} title={t("reset.playground.title")} message={t("reset.playground.message")} onConfirm={onReset} />}
         <span className={sim.playing ? "clock running" : "clock"} aria-label={t("runbar.clock")}>{formatClock(snapshot?.now ?? 0)}</span>
+        <span className="speed-label" aria-hidden>{t("runbar.speed")}</span>
         <div className="segmented" role="radiogroup" aria-label={t("runbar.speed")}>
           {(onScenario ? SCENARIO_SPEED_PRESETS : SPEED_PRESETS).map((speed) => (
             <button key={speed} type="button" role="radio" aria-checked={sim.speed === speed} onClick={() => sim.setSpeed(speed)}>
@@ -73,19 +82,22 @@ export function RunBar({ sim, trafficId, onTraffic, onReset, totalRps, onScenari
 
       <div className="group load">
         {!onScenario && (
-          <label className="slider" title={t("runbar.pressure.help")}>
+          <div className="slider">
             <span>
-              {t("runbar.pressure")} <strong>{formatPressure(sim.pressure)}</strong> <span className="derived">= {totalRate(totalRps, sim.pressure)} req/s</span>
+              <label htmlFor="runbar-pressure">{t("runbar.pressure")}</label> <strong>{formatPressure(sim.pressure)}</strong> <span className="derived">= {totalRate(totalRps, sim.pressure)} req/s</span>
+              <InfoTip help={t("runbar.pressure.help")} />
             </span>
             <input
+              id="runbar-pressure"
               type="range"
               min={0}
               max={10}
               step={0.1}
               value={sim.pressure}
+              aria-valuetext={`${formatPressure(sim.pressure)} = ${totalRate(totalRps, sim.pressure)} req/s`}
               onChange={(event) => sim.setPressure(Number(event.target.value))}
             />
-          </label>
+          </div>
         )}
 
         {!onScenario && (
@@ -100,7 +112,9 @@ export function RunBar({ sim, trafficId, onTraffic, onReset, totalRps, onScenari
         )}
 
         <details className="more" ref={more}>
-          <summary aria-label={t("runbar.more.aria")} title={t("runbar.more")}>⋯</summary>
+          <summary aria-label={t("runbar.more.aria")} title={t("runbar.more")}>
+            <span aria-hidden>⋯</span> {t("runbar.more.short")}
+          </summary>
           <div className="more-panel">
             <label className="check">
               <input type="checkbox" checked={sim.pauseOnEvents} onChange={(event) => sim.setPauseOnEvents(event.target.checked)} />
@@ -119,8 +133,8 @@ export function RunBar({ sim, trafficId, onTraffic, onReset, totalRps, onScenari
       </div>
 
       <dl className="totals" aria-label={t("runbar.totals")}>
-        <div title={t("runbar.p99.help")}><dt>{t("runbar.p99.label")}</dt><dd>{shown ? `${Math.round(shown.window.latencyMs.p99)} ms` : "-"}</dd></div>
-        <div><dt>{t("runbar.done")}</dt><dd>{shown ? Math.round(shown.window.rps) : "-"}</dd></div>
+        <div className="has-tip"><dt>{t("runbar.p99.label")} <span className="window">({t("runbar.p99.window")})</span><InfoTip help={t("runbar.p99.help")} /></dt><dd>{shown ? `${Math.round(shown.window.latencyMs.p99)} ms` : "-"}</dd></div>
+        <div><dt>{t("runbar.done")}</dt><dd>{shown ? <>{Math.round(shown.window.rps)}<span className="unit">req/s</span></> : "-"}</dd></div>
         <div><dt>{t("runbar.errors")}</dt><dd className={errors && errors !== "ok" ? errors : undefined}>{shown ? `${(shown.window.errorRate * 100).toFixed(1)}%` : "-"}</dd></div>
       </dl>
     </header>

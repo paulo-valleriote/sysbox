@@ -3,19 +3,28 @@ import { designSchema, parseScenario, type Design, type DesignInput } from "@sys
 import { describe, expect, it } from "vitest";
 import { PlaygroundRunner } from "./runner";
 
-const design = (over: { rps?: number; instances?: number; extra?: boolean; queueCapacity?: number } = {}): Design =>
+/** client --> api (--> db); with `maxMessages`, a Queue sits between the client and the api. */
+const design = (over: { rps?: number; instances?: number; extra?: boolean; maxMessages?: number } = {}): Design =>
   designSchema.parse({
     components: [
       { id: "client", kind: "client", params: { rps: over.rps ?? 50 } },
+      ...(over.maxMessages !== undefined
+        ? [{ id: "line", kind: "queue" as const, params: { maxMessages: over.maxMessages, concurrency: 100, serviceTime: { meanMs: 1 } } }]
+        : []),
       {
         id: "api",
         kind: "service",
-        params: { instances: over.instances ?? 1, concurrency: 4, queueCapacity: over.queueCapacity ?? 1000, serviceTime: { meanMs: 10 } },
+        params: { instances: over.instances ?? 1, concurrency: over.maxMessages !== undefined ? 4 : 40, serviceTime: { meanMs: 10 } },
       },
-      ...(over.extra ? [{ id: "db", kind: "database" as const, params: { serviceTime: { meanMs: 5 } } }] : []),
+      ...(over.extra ? [{ id: "db", kind: "database" as const, params: { concurrency: 40, serviceTime: { meanMs: 5 } } }] : []),
     ],
     edges: [
-      { id: "e1", from: "client", to: "api" },
+      ...(over.maxMessages !== undefined
+        ? [
+            { id: "e0", from: "client", to: "line" },
+            { id: "e1", from: "line", to: "api" },
+          ]
+        : [{ id: "e1", from: "client", to: "api" }]),
       ...(over.extra ? [{ id: "e2", from: "api", to: "db" }] : []),
     ],
   } satisfies DesignInput);
@@ -43,7 +52,7 @@ describe("PlaygroundRunner", () => {
   });
 
   describe("pause on events", () => {
-    const overloaded = () => new PlaygroundRunner(design({ rps: 2000, queueCapacity: 10 }), { seed: 3 });
+    const overloaded = () => new PlaygroundRunner(design({ rps: 2000, maxMessages: 10 }), { seed: 3 });
     const playUntilPaused = (runner: PlaygroundRunner) => {
       for (let i = 0; i < 50; i++) {
         const frame = runner.tick(100);
@@ -146,7 +155,7 @@ describe("PlaygroundRunner", () => {
     expect(runner.updateDesign(design({ instances: 3, rps: 200 }))).toBe("live");
     const frame = runner.tick(1000);
     expect(frame.snapshot.now).toBe(6000);
-    expect(frame.snapshot.components.api!.servers).toBe(12);
+    expect(frame.snapshot.components.api!.servers).toBe(120); // 3 instances x 40 slots
   });
 
   it("restarts from zero when the structure changed, keeping speed, Pressure and play state", () => {

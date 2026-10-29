@@ -21,6 +21,9 @@ import { SimEdge, type SimFlowEdge } from "./SimEdge";
 const nodeTypes: NodeTypes = { component: ComponentNode };
 const edgeTypes: EdgeTypes = { sim: SimEdge };
 
+/** Close enough that a small Design fills the canvas instead of floating in it. */
+const FIT = { padding: 0.12, maxZoom: 1.5 };
+
 export const DRAG_MIME = "application/x-sysbox-kind";
 
 /** Half the node footprint, so a dropped component lands centered under the pointer. */
@@ -110,7 +113,7 @@ export function CanvasPane({ editor, dispatch }: { editor: EditorState; dispatch
         deleteKeyCode={null}
         selectionKeyCode={null}
         fitView
-        fitViewOptions={{ padding: 0.3, maxZoom: 1.5 }}
+        fitViewOptions={FIT}
         minZoom={0.3}
         proOptions={{ hideAttribution: true }}
         ariaLabelConfig={{
@@ -125,7 +128,7 @@ export function CanvasPane({ editor, dispatch }: { editor: EditorState; dispatch
         <Panel position="top-left">
           <button type="button" onClick={() => {
               dispatch({ type: "arrange" });
-              requestAnimationFrame(() => void fitView({ padding: 0.3, maxZoom: 1.5, duration: 200 }));
+              requestAnimationFrame(() => void fitView({ ...FIT, duration: 200 }));
             }} title={t("canvas.arrange.hint")}>{t("canvas.arrange")}</button>
         </Panel>
         <Panel position="bottom-left" className="history">

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-29T00:21:33.245564Z",
+  "generatedAt": "2026-10-29T12:46:59Z",
   "title": "Design System: Sysbox",
   "extensions": {
     "colorMeta": {
@@ -93,12 +93,27 @@
           "#e6e9ee",
           "#f6f7f9"
         ]
+      },
+      "signal-blue-text-night": {
+        "role": "primary",
+        "displayName": "Signal Blue Text (night)",
+        "canonical": "#0d1117"
+      },
+      "particle-night": {
+        "role": "primary",
+        "displayName": "Request Particle (night)",
+        "canonical": "#8fb0ff"
+      },
+      "warm-amber-text": {
+        "role": "neutral",
+        "displayName": "Text on Warm Amber",
+        "canonical": "#1c2128"
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Título da Home."
+        "purpose": "Só o título do palco da Home (44–88px, 800)."
       },
       "headline": {
         "displayName": "Headline",
@@ -115,6 +130,10 @@
       "label": {
         "displayName": "Label",
         "purpose": "Rótulos, dicas, unidades e métricas."
+      },
+      "metric": {
+        "displayName": "Metric",
+        "purpose": "Totais da barra de execução e visão geral do cenário (22px)."
       }
     },
     "shadows": [
@@ -149,12 +168,31 @@
         "name": "meter-fill",
         "value": "width 0.2s",
         "purpose": "Medidor de carga."
+      },
+      {
+        "name": "hero-run",
+        "value": "16s linear infinite",
+        "purpose": "Loop do palco da Home: Pressure sobe, Service esquenta, rejeita, ganha instâncias e esfria."
+      },
+      {
+        "name": "request-fly",
+        "value": "2.2s linear infinite",
+        "purpose": "Partículas de request nos fios do palco."
+      },
+      {
+        "name": "hero-flash",
+        "value": "1.1s ease-out infinite",
+        "purpose": "Anel de rejeição ao redor do Service no palco."
       }
     ],
     "breakpoints": [
       {
         "name": "stack",
         "value": "900px"
+      },
+      {
+        "name": "hero-stack",
+        "value": "1100px"
       }
     ]
   },
@@ -203,9 +241,9 @@
       "name": "Component Card",
       "kind": "card",
       "refersTo": "component-card",
-      "description": "Cartão do canvas com faixa de categoria e medidor.",
+      "description": "Cartão do canvas: forma por família (aqui, cilindro), borda de 2px e carga preenchendo a forma.",
       "html": "<div class=\"ds-cc\"><div class=\"ds-k\">Cache</div><div class=\"ds-n\">Redis</div><div class=\"ds-s\">3 instances</div><div class=\"ds-m\"><span></span></div></div>",
-      "css": ".ds-cc{width:200px;padding:10px 12px;background:var(--panel,#fff);border:1px solid var(--border,#d5dae1);border-left:5px solid #d9961a;border-radius:8px;box-shadow:0 1px 3px rgb(0 0 0/.12);color:var(--text,#1c2128)}.ds-k{font-size:13px;color:var(--muted,#5d6673);text-transform:uppercase;letter-spacing:.05em}.ds-n{font-size:16px;font-weight:600}.ds-s{font-size:13px;color:var(--muted,#5d6673)}.ds-m{height:8px;border-radius:4px;background:var(--bg,#f6f7f9);overflow:hidden;margin-top:6px}.ds-m span{display:block;height:100%;width:62%;background:var(--warm,#d9961a)}"
+      "css": ".ds-cc{width:200px;padding:10px 12px;background:var(--panel,#fff);border:2px solid #d9961a;border-radius:50% / 14px;text-align:center;box-shadow:0 1px 3px rgb(0 0 0/.12);color:var(--text,#1c2128)}.ds-k{font-size:13px;color:var(--muted,#5d6673);text-transform:uppercase;letter-spacing:.05em}.ds-n{font-size:16px;font-weight:600}.ds-s{font-size:13px;color:var(--muted,#5d6673)}.ds-m{height:8px;border-radius:4px;background:var(--bg,#f6f7f9);overflow:hidden;margin-top:6px}.ds-m span{display:block;height:100%;width:62%;background:var(--warm,#d9961a)}"
     },
     {
       "name": "Objective",
@@ -222,22 +260,38 @@
       "description": "Trilho de progresso da Timeline com eventos.",
       "html": "<div class=\"ds-tl\"><div class=\"ds-tr\"><i></i></div></div>",
       "css": ".ds-tr{position:relative;height:8px;border-radius:4px;background:var(--border,#d5dae1);width:240px}.ds-tr i{position:absolute;inset:0 auto 0 0;width:45%;border-radius:4px;background:var(--accent,#2557d6)}"
+    },
+    {
+      "name": "Info Tip",
+      "kind": "custom",
+      "refersTo": "button",
+      "description": "Botão \"i\" que abre a explicação de um campo ou Objective.",
+      "html": "<span style=\"display:inline-flex;align-items:center;gap:6px\"><span>Utilization</span><button class=\"ds-info\" aria-label=\"Help\">i</button></span>",
+      "css": ".ds-info{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border:1px solid currentColor;border-radius:50%;background:none;color:var(--muted,#5d6673);font:italic 700 13px/1 serif;cursor:help}.ds-info:hover,.ds-info:focus-visible{color:var(--text,#1c2128)}.ds-info:focus-visible{outline:2px solid var(--accent,#2557d6);outline-offset:2px}"
+    },
+    {
+      "name": "Hero Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Botão da Home em forma de portão, sobre o palco escuro.",
+      "html": "<button class=\"ds-hero-btn\">Start now</button>",
+      "css": ".ds-hero-btn{min-height:56px;padding:0 36px;font-size:17px;font-weight:700;border-radius:28px 10px 10px 28px;border:1px solid var(--accent,#2557d6);background:var(--accent,#2557d6);color:var(--accent-text,#fff);cursor:pointer}.ds-hero-btn:hover{background:color-mix(in srgb,var(--accent,#2557d6) 85%,#fff)}.ds-hero-btn:focus-visible{outline:2px solid var(--accent,#2557d6);outline-offset:2px}"
     }
   ],
   "narrative": {
     "northStar": "The Lab Bench",
-    "overview": "Sysbox é uma bancada de experimento: o canvas é a mesa, os Components são instrumentos e a interface recua para que o aprendiz manipule e observe. A cor não decora: verde, âmbar e vermelho significam folga, pressão e falha; o azul significa controle.",
+    "overview": "Sysbox é uma bancada de experimento: o canvas é a mesa, os Components são instrumentos e a interface recua para que o aprendiz manipule e observe. Superfícies neutras e frias, tipografia do sistema e densidade de ferramenta (14px base, 13px para quase todo o resto). A cor não decora: verde, âmbar e vermelho significam folga, pressão e falha; o azul significa \"isto é o que você controla\".\n\nO sistema é tátil e confiante onde há ação (primário preenchido, seleção tingida, handles grandes no canvas) e quieto onde há leitura (métricas tabulares, rótulos em cinza). Tema claro e escuro são equivalentes, seguem o sistema e podem ser forçados por `data-theme`.",
     "keyCharacteristics": [
-      "Cor = estado ou controle, nunca ornamento.",
-      "Densidade alta: 13px, números tabulares.",
-      "Profundidade tonal e linhas de 1px; sombra só em flutuantes.",
-      "Identidade do Component pela faixa lateral de 5px.",
-      "Movimento só quando informa."
+      "Cor = estado (cool/warm/hot) ou controle (azul), nunca ornamento.",
+      "Densidade alta: 13px para rótulos e corpo secundário, números sempre tabulares.",
+      "Profundidade por camadas tonais (fundo vs. painel) e linhas de 1px; sombra só em flutuantes.",
+      "Cada Component do canvas tem a família pela forma (portão: Client, Load Balancer, API Gateway, WAF, CDN; cilindro: Database, Object Storage, Cache, Search, Secrets; pílula: Queue; retângulo arredondado: Service, Worker, Serverless Function, External API), nunca pela cor; a cor só diz carga.",
+      "Movimento só quando informa: pulso do relógio, flash de rejeição, preenchimento de medidores."
     ],
     "rules": [
       {
         "name": "The State-Only Color Rule",
-        "body": "Verde, âmbar e vermelho aparecem só para dizer algo sobre o estado da simulação.",
+        "body": "Verde, âmbar e vermelho aparecem só para dizer algo sobre o estado da simulação. Nunca como decoração de categoria.",
         "section": "colors"
       },
       {
@@ -246,18 +300,23 @@
         "section": "colors"
       },
       {
-        "name": "The Stripe Is Identity Rule",
-        "body": "A categoria de um Component se lê na faixa lateral; não pintar o cartão inteiro.",
+        "name": "The Shape Is Family Rule",
+        "body": "A família de um Component se lê na forma (e no glifo da paleta); nunca em uma cor própria. São quatro silhuetas; uma família nova pede uma forma nova, não uma cor.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stripe Is Meaning Rule",
+        "body": "A faixa lateral só existe quando carrega significado: resultado do Objective (cumprido, não cumprido, dentro, acima) e campo alterado em relação ao padrão. Nunca como ornamento.",
         "section": "colors"
       },
       {
         "name": "The Tabular Numbers Rule",
-        "body": "Todo número que muda ao vivo usa tabular-nums.",
+        "body": "Todo número que muda ao vivo usa `font-variant-numeric: tabular-nums`.",
         "section": "typography"
       },
       {
         "name": "The 13px Floor Rule",
-        "body": "Nada abaixo de 13px, exceto o glifo do ícone de informação.",
+        "body": "Nada abaixo de 13px, nem o glifo do ícone de informação.",
         "section": "typography"
       },
       {
@@ -267,18 +326,18 @@
       }
     ],
     "dos": [
-      "Do usar variáveis e testar ambos os temas.",
-      "Do dar a todo estado uma segunda pista além da cor.",
-      "Do manter 13px como mínimo e tabular-nums em números vivos.",
-      "Do usar o vocabulário do GLOSSARY.md nos rótulos.",
-      "Do respeitar prefers-reduced-motion."
+      "**Do** usar variáveis (`--accent`, `--cool`, `--warm`, `--hot`, `--panel`, `--border`) e testar ambos os temas.",
+      "**Do** dar a todo estado uma segunda pista além da cor (ícone ▲, texto, faixa).",
+      "**Do** manter 13px como mínimo e `tabular-nums` em números vivos.",
+      "**Do** usar o vocabulário do GLOSSARY.md nos rótulos (Objective, Design, Pressure...).",
+      "**Do** respeitar `prefers-reduced-motion` em toda animação."
     ],
     "donts": [
-      "Don't usar verde/âmbar/vermelho como cor de categoria.",
-      "Don't pôr sombra em barras e painéis.",
-      "Don't adicionar um segundo acento além do Signal Blue.",
-      "Don't pintar o cartão inteiro com a cor do Component.",
-      "Don't usar textos abaixo de 13px nem famílias tipográficas extras."
+      "**Don't** usar verde/âmbar/vermelho como cor de categoria ou decoração.",
+      "**Don't** pôr sombra em barras e painéis; só em objetos do canvas e flutuantes.",
+      "**Don't** adicionar um segundo acento além do Signal Blue.",
+      "**Don't** dar ao Component uma cor própria; a identidade é a forma e a cor só diz carga.",
+      "**Don't** usar textos abaixo de 13px nem famílias tipográficas extras."
     ]
   }
 }

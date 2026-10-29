@@ -51,7 +51,7 @@ const ROW_GAP = 150;
 const MARGIN = 60;
 
 /** Columns by distance from the Clients, so a loaded Design reads left to right. */
-function layout(design: Design): Record<string, Position> {
+export function layout(design: Design): Record<string, Position> {
   const depth = new Map<string, number>();
   const queue = design.components.filter((c) => c.kind === "client").map((c) => c.id);
   queue.forEach((id) => depth.set(id, 0));

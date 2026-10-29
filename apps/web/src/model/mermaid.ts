@@ -5,8 +5,8 @@ import { shapeOf, type NodeShape } from "./node-shape";
 /** Words Mermaid treats as syntax when used as a node id. */
 const RESERVED = new Set(["end", "graph", "flowchart", "subgraph", "style", "class", "classdef", "click", "default", "linkstyle", "direction"]);
 
-const OPEN: Record<NodeShape, string> = { cylinder: "[(", pill: "([", rounded: "(" };
-const CLOSE: Record<NodeShape, string> = { cylinder: ")]", pill: "])", rounded: ")" };
+const OPEN: Record<NodeShape, string> = { gate: "{{", cylinder: "[(", pill: "([", rounded: "(" };
+const CLOSE: Record<NodeShape, string> = { gate: "}}", cylinder: ")]", pill: "])", rounded: ")" };
 
 const ESCAPES: Record<string, string> = {
   '"': "#quot;", "<": "#lt;", ">": "#gt;", "|": "#124;", "[": "#91;", "]": "#93;", "(": "#40;", ")": "#41;", "{": "#123;", "}": "#125;",

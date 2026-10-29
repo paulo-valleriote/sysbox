@@ -33,16 +33,16 @@ export const LEARN: Record<ComponentKind, LearnEntry> = {
   },
   service: {
     label: "Service",
-    models: "Application code. Each instance serves a few requests at a time; extra requests wait in a bounded queue.",
+    models: "Application code. Each instance serves a few requests at a time; with every slot busy, new requests are rejected at once.",
     knobs: [
       "Instances: more copies of the service (horizontal scaling).",
       "Concurrency: requests one instance serves at once (threads or workers).",
-      "Queue capacity: how many may wait before new ones are rejected.",
+      "Autoscale up to: lets the instances follow the load.",
       "Service time: mean work per request; lognormal gives realistic slow outliers.",
     ],
     watch: [
-      "Utilization near 100% makes latency explode: queueing delay grows sharply as traffic approaches capacity.",
-      "A deep queue hides overload as latency; a short queue turns it into rejections.",
+      "Even well below 100% utilization, random bursts find every slot busy and get rejected.",
+      "To absorb bursts, put a Queue in front of it: it turns rejections into waiting.",
     ],
   },
   cache: {
@@ -75,14 +75,15 @@ export const LEARN: Record<ComponentKind, LearnEntry> = {
   queue: {
     label: "Queue",
     models:
-      "Accepts a message, acknowledges the sender right away, and hands it to a consumer later, only when the consumer has a free server.",
+      "The only place requests wait. Async: acknowledges the sender right away and hands the message to a consumer later, when it has a free server. Sync: the caller waits in line for the consumer's answer.",
     knobs: [
       "Max messages: backlog the queue can hold; beyond it producers are rejected.",
+      "Mode: async acknowledges at once; sync keeps the caller waiting, so the line counts in its Latency.",
       "Instances and concurrency: how fast it can accept messages.",
     ],
     watch: [
       "The backlog (queue depth) is the gap between arrival rate and consumer capacity. It grows without bound while consumers are slower.",
-      "Producers feel nothing until the queue is full: latency stays low while the problem builds up.",
+      "Async producers feel nothing until the queue is full: latency stays low while the problem builds up. In sync mode the line is Latency, and callers that timed out are dropped from it.",
     ],
   },
   worker: {
@@ -197,16 +198,16 @@ const LEARN_PT: Record<ComponentKind, LearnText> = {
     ],
   },
   service: {
-    models: "Código da aplicação. Cada instância atende poucas requisições por vez; as demais esperam numa fila limitada.",
+    models: "Código da aplicação. Cada instância atende poucas requisições por vez; com todos os slots ocupados, as novas são rejeitadas na hora.",
     knobs: [
       "Instâncias: mais cópias do serviço (escala horizontal).",
       "Concorrência: requisições que uma instância atende ao mesmo tempo (threads ou workers).",
-      "Capacidade da fila: quantas podem esperar antes de novas serem rejeitadas.",
+      "Autoescalar até: deixa as instâncias acompanharem a carga.",
       "Tempo de serviço: trabalho médio por requisição; lognormal dá casos lentos realistas.",
     ],
     watch: [
-      "Utilização perto de 100% faz a latência explodir: o atraso da fila cresce muito perto da capacidade.",
-      "Uma fila funda esconde a sobrecarga como latência; uma fila curta a transforma em rejeições.",
+      "Mesmo bem abaixo de 100% de utilização, rajadas aleatórias encontram todos os slots ocupados e são rejeitadas.",
+      "Para absorver rajadas, ponha um Queue na frente: ele transforma rejeições em espera.",
     ],
   },
   cache: {
@@ -233,14 +234,15 @@ const LEARN_PT: Record<ComponentKind, LearnText> = {
     ],
   },
   queue: {
-    models: "Aceita uma mensagem, avisa o remetente na hora e a entrega a um consumidor depois, só quando ele tem um servidor livre.",
+    models: "O único lugar onde requisições esperam. Async: avisa o remetente na hora e entrega a mensagem a um consumidor depois, quando ele tem um servidor livre. Sync: quem chamou espera na fila pela resposta do consumidor.",
     knobs: [
       "Máximo de mensagens: backlog que a fila segura; além disso os produtores são rejeitados.",
+      "Modo: async confirma na hora; sync mantém quem chamou esperando, então a fila conta na Latência dele.",
       "Instâncias e concorrência: com que rapidez ela aceita mensagens.",
     ],
     watch: [
       "O backlog (profundidade da fila) é a diferença entre a taxa de chegada e a capacidade dos consumidores. Cresce sem limite enquanto os consumidores são mais lentos.",
-      "Os produtores não sentem nada até a fila encher: a latência fica baixa enquanto o problema se acumula.",
+      "No async, os produtores não sentem nada até a fila encher: a latência fica baixa enquanto o problema se acumula. No sync a fila é Latência, e quem já estourou o timeout sai da fila.",
     ],
   },
   worker: {

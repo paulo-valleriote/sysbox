@@ -1,7 +1,7 @@
 import { createEditor } from "./editor";
 import { describe, expect, it } from "vitest";
 import { BUNDLED_SCENARIOS } from "../scenarios";
-import { evaluateDesign, formatObjectiveActual, formatObjectiveLimit, formatObjectiveValue, objectiveDirection, liveStatus, objectiveLimit, whereTheTimeWent } from "./evaluation";
+import { componentTiming, evaluateDesign, formatDuration, formatObjectiveActual, formatObjectiveLimit, formatObjectiveValue, objectiveDirection, liveStatus, objectiveLimit, whereTheTimeWent } from "./evaluation";
 import { evaluateAsync, type EvaluationWorker } from "./evaluation-client";
 import { designSchema, MAX_TOTAL_RPS } from "@sysbox/schema";
 
@@ -17,7 +17,8 @@ describe("evaluateDesign", () => {
   });
 
   it("explains a failed latency Objective by Component", () => {
-    const start = evaluateDesign(scenario, scenario.design);
+    const slow = BUNDLED_SCENARIOS.find((s) => s.id === "upload-pipeline")!; // its starting Design misses the views-fast latency Objective
+    const start = evaluateDesign(slow, slow.design);
     if (start.status !== "done") throw new Error("expected a report");
     const failed = start.objectives.filter((o) => !o.passed && o.kind.startsWith("latency"));
     expect(failed.length).toBeGreaterThan(0);
@@ -49,6 +50,13 @@ describe("Objective formatting", () => {
     expect(formatObjectiveLimit({ kind: "throughput", limit: 500 })).toBe("≥ 500 req/s");
     expect(formatObjectiveLimit({ kind: "cost", limit: 40 })).toBe("≤ 40 pts");
     expect(objectiveDirection("error-rate")).toBe("at-most");
+  });
+
+  it("reads long durations in seconds and short ones in milliseconds", () => {
+    expect(formatObjectiveActual({ kind: "latency-p99", actual: 35129 })).toBe("35.1 s");
+    expect(formatObjectiveActual({ kind: "latency-p99", actual: 9800 })).toBe("9800 ms");
+    expect(formatDuration(3.44)).toBe("3.4 ms");
+    expect(formatDuration(30000)).toBe("30 s");
   });
 
   it("shows a dash when nothing could be measured", () => {
@@ -138,5 +146,23 @@ describe("evaluateAsync", () => {
     const silent = fakeWorker("silent");
     await expect(evaluateAsync(scenario, scenario.design, () => silent, 10)).resolves.toMatchObject({ status: "failed" });
     expect(silent.terminated).toBe(true);
+  });
+});
+
+describe("componentTiming", () => {
+  const breakdown = (requests: number, rows: { id: string; waitMs: number; serviceMs: number }[]) => ({ requests, meanMs: 100, components: rows, otherMs: 0 });
+
+  it("takes the worst time the slow requests spent in the Component, across Objectives", () => {
+    const timing = componentTiming(
+      { a: breakdown(10, [{ id: "api", waitMs: 100, serviceMs: 20 }]), b: breakdown(10, [{ id: "api", waitMs: 5790, serviceMs: 20 }]) },
+      "api",
+    );
+    expect(timing).toEqual({ waitMs: 5790, serviceMs: 20 });
+  });
+
+  it("knows nothing about a Component the breakdowns do not name, or breakdowns without requests", () => {
+    expect(componentTiming({ a: breakdown(10, [{ id: "api", waitMs: 1, serviceMs: 1 }]) }, "db")).toBeNull();
+    expect(componentTiming({ a: breakdown(0, [{ id: "api", waitMs: 1, serviceMs: 1 }]) }, "api")).toBeNull();
+    expect(componentTiming({}, "api")).toBeNull();
   });
 });

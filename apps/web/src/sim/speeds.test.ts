@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPEED, SCENARIO_SPEED_PRESETS, SPEEDS, SPEED_PRESETS } from "./speeds";
+import { DEFAULT_SCENARIO_SPEED, DEFAULT_SPEED, defaultSpeed, SCENARIO_SPEED_PRESETS, SPEEDS, SPEED_PRESETS } from "./speeds";
 
 describe("speeds", () => {
   it("offers slow-motion speeds below 0.25x, in ascending order", () => {
@@ -22,5 +22,13 @@ describe("speeds", () => {
     expect(SCENARIO_SPEED_PRESETS).toEqual([0.5, 1, 5, 10]);
     for (const speed of SCENARIO_SPEED_PRESETS) expect(SPEEDS).toContain(speed);
     expect(SCENARIO_SPEED_PRESETS).toContain(DEFAULT_SPEED);
+  });
+
+  it("opens a Scenario at 5x so its failures arrive within seconds, with that speed offered in the header", () => {
+    expect(DEFAULT_SCENARIO_SPEED).toBe(5);
+    expect(SPEEDS).toContain(DEFAULT_SCENARIO_SPEED);
+    expect(SCENARIO_SPEED_PRESETS).toContain(DEFAULT_SCENARIO_SPEED);
+    expect(defaultSpeed(true)).toBe(5);
+    expect(defaultSpeed(false)).toBe(DEFAULT_SPEED);
   });
 });

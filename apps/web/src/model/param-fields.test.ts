@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultComponent } from "./defaults";
-import { changedPaths, paramFields, readPath, revertPatch } from "./param-fields";
+import { changedPaths, fieldPatch, paramFields, readPath, revertPatch } from "./param-fields";
 
 describe("paramFields", () => {
   it("keeps Instances in the basic level and the rest in the advanced one", () => {
@@ -8,17 +8,17 @@ describe("paramFields", () => {
     expect(fields.filter((f) => f.level === "basic").map((f) => f.id)).toEqual(["instances"]);
     expect(fields.filter((f) => f.level === "advanced").map((f) => f.id)).toEqual([
       "concurrency",
-      "queueCapacity",
       "serviceTime",
       "distribution",
       "maxConnections",
+      "autoscaleMax",
     ]);
   });
 
   it("adds what is specific to a kind", () => {
     expect(paramFields("cache").map((f) => f.id)).toEqual(expect.arrayContaining(["maxKeys", "ttlMs"]));
     expect(paramFields("database").map((f) => f.id)).toEqual(expect.arrayContaining(["readReplicas", "replicaLagMs"]));
-    expect(paramFields("queue").map((f) => f.id)).toEqual(expect.arrayContaining(["maxMessages", "delivery"]));
+    expect(paramFields("queue").map((f) => f.id)).toEqual(expect.arrayContaining(["maxMessages", "mode", "delivery"]));
     expect(paramFields("waf").map((f) => f.id)).toContain("rateLimitRps");
     expect(paramFields("serverless-function").map((f) => f.id)).toEqual(expect.arrayContaining(["coldStartMs", "idleMs"]));
     expect(paramFields("client").map((f) => f.id)).toEqual(["rps"]);
@@ -59,5 +59,18 @@ describe("revertPatch", () => {
   it("clears a parameter the starting Component did not have", () => {
     const cache = defaultComponent("cache", "c");
     expect(revertPatch("ttlMs", cache)).toEqual({ ttlMs: undefined });
+  });
+});
+
+describe("autoscale", () => {
+  const field = paramFields("service").find((f) => f.id === "autoscaleMax")!;
+
+  it("sets the maximum under autoscale, and drops autoscale when the field is emptied", () => {
+    expect(fieldPatch(field, 8)).toEqual({ autoscale: { maxInstances: 8 } });
+    expect(fieldPatch(field, undefined)).toEqual({ autoscale: undefined });
+  });
+
+  it("reverts to a Component that had no autoscaling by dropping it", () => {
+    expect(revertPatch("autoscale.maxInstances", defaultComponent("service", "api"))).toEqual({ autoscale: undefined });
   });
 });

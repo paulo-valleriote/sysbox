@@ -39,6 +39,12 @@ export function objectiveDirection(kind: Objective["kind"]): "at-most" | "at-lea
 
 const percent = (ratio: number) => `${+(ratio * 100).toFixed(2)}%`;
 
+/** 12 ms, 3.4 ms, 35.1 s: a fraction only where it matters, seconds once milliseconds stop being readable. */
+export function formatDuration(ms: number): string {
+  if (ms >= 10_000) return `${+(ms / 1000).toFixed(1)} s`;
+  return `${ms >= 10 ? Math.round(ms) : +ms.toFixed(1)} ms`;
+}
+
 /** A bound or measurement of an Objective in its own unit (ms, %, req/s, points, requests). */
 export function formatObjectiveValue(kind: Objective["kind"], value: number): string {
   switch (kind) {
@@ -46,7 +52,7 @@ export function formatObjectiveValue(kind: Objective["kind"], value: number): st
     case "latency-p95":
     case "latency-p99":
     case "recovery-time":
-      return `${Math.round(value)} ms`;
+      return formatDuration(value);
     case "availability":
     case "error-rate":
       return percent(value);
@@ -106,4 +112,15 @@ export function liveStatus(result: ObjectiveResult, finished: boolean): LiveStat
   if (finished) return result.passed ? "within" : "over";
   if (result.kind === "throughput" || (result.kind === "recovery-time" && result.actual === null)) return "pending";
   return result.passed ? "within" : "over";
+}
+
+/** Time the slow requests spent waiting for and being served by one Component, taken from the worst breakdown that names it. */
+export function componentTiming(latencyBreakdowns: Evaluation["latencyBreakdowns"], componentId: string): { waitMs: number; serviceMs: number } | null {
+  let worst: { waitMs: number; serviceMs: number } | null = null;
+  for (const breakdown of Object.values(latencyBreakdowns)) {
+    if (breakdown.requests === 0) continue;
+    const row = breakdown.components.find((c) => c.id === componentId);
+    if (row !== undefined && (worst === null || row.waitMs + row.serviceMs > worst.waitMs + worst.serviceMs)) worst = { waitMs: row.waitMs, serviceMs: row.serviceMs };
+  }
+  return worst;
 }
