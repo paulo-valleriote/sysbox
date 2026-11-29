@@ -1,24 +1,24 @@
 # Sysbox
 
-Simulador de system design que roda 100% no navegador. Você monta um design com componentes num canvas, passa tráfego por ele, injeta pressão e vê onde ele aguenta ou cede, e por quê.
+A system design simulator that runs entirely in the browser. You assemble a design from components on a canvas, run traffic through it, apply pressure and see where it holds or breaks, and why.
 
-Sem backend, sem conta, sem telemetria e sem chamadas de rede em runtime.
+No backend, no accounts, no telemetry and no network calls at runtime.
 
-## O que dá para fazer
+## Features
 
-- **Playground:** canvas livre, com tempo simulado acelerável ou pausável e tráfego ajustável ao vivo. Nada é aprovado ou reprovado.
-- **Cenários:** um enunciado, um design inicial fraco e objetivos mensuráveis (latência p99, disponibilidade, custo etc.). Uma timeline determinística aplica picos e falhas, e o diagnóstico mostra qual componente virou gargalo.
-- **Criar cenário:** o app gera um prompt para você usar no LLM que preferir; a resposta colada de volta é validada e vira um cenário.
-- **Componentes:** Load Balancer, Service, Cache, Database (com réplicas de leitura), Queue, Worker, CDN, WAF, API Gateway, Object Storage, External API, Search, Secrets e Serverless Function.
-- Interface em inglês e português (pt-BR), temas claro e escuro, autosave em IndexedDB, exportação/importação de designs em JSON e cópia como Mermaid.
+- **Playground:** a free canvas where simulated time can be sped up or paused and traffic is adjusted live. Nothing passes or fails.
+- **Scenarios:** a problem statement, a weak starting design and measurable objectives (p99 latency, availability, cost and more). A deterministic timeline applies spikes and failures, and the diagnosis shows which component became the bottleneck.
+- **Create scenario:** the app generates a prompt to use with any LLM; the response you paste back is validated and becomes a scenario.
+- **Components:** Load Balancer, Service, Cache, Database (with read replicas), Queue, Worker, CDN, WAF, API Gateway, Object Storage, External API, Search, Secrets and Serverless Function.
+- English and Portuguese (pt-BR) interface, light and dark themes, autosave to IndexedDB, design export/import as JSON and copy as Mermaid.
 
-### Cenários incluídos
+### Bundled scenarios
 
-URL Shortener, Flash Sale, Upload Pipeline, Social Feed and Search e Real-time Chat. Os arquivos estão em [`scenarios/`](scenarios/).
+URL Shortener, Flash Sale, Upload Pipeline, Social Feed and Search, and Real-time Chat. The files live in [`scenarios/`](scenarios/).
 
-## Começando
+## Getting started
 
-Requer Node.js `^22.12.0`, `^24.0.0` ou `>=26.0.0`.
+Requires Node.js `^22.12.0`, `^24.0.0` or `>=26.0.0`.
 
 ```bash
 git clone https://github.com/paulo-valleriote/sysbox.git
@@ -27,44 +27,44 @@ npm install
 npm run dev
 ```
 
-Abra o endereço que o Vite mostrar no terminal.
+Open the address Vite prints in the terminal.
 
-Para gerar a versão estática:
+To build the static version:
 
 ```bash
 npm run build
 npm run preview -w @sysbox/web
 ```
 
-O resultado fica em `apps/web/dist` e pode ser servido por qualquer servidor estático.
+The output goes to `apps/web/dist` and can be served by any static server.
 
 ## Scripts
 
-| Comando | O que faz |
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | Servidor de desenvolvimento |
-| `npm run build` | Build de produção |
-| `npm test` | Testes (Vitest) |
-| `npm run typecheck` | Checagem de tipos |
-| `npm run generate:schema` | Regenera o JSON Schema dos cenários |
-| `npm run bench` | Benchmark da engine |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm test` | Tests (Vitest) |
+| `npm run typecheck` | Type checking |
+| `npm run generate:schema` | Regenerates the scenario JSON Schema |
+| `npm run bench` | Engine benchmark |
 
-Alguns testes medem tempo de execução da engine e podem falhar em máquinas mais lentas.
+Some tests measure engine execution time and may fail on slower machines.
 
-## Estrutura
+## Project structure
 
 ```
-apps/web          Interface (React, React Flow, Vite, web workers)
-packages/engine   Simulação de eventos discretos, avaliação e diagnóstico
-packages/schema   Schema Zod e JSON Schema de cenários e designs
-scenarios         Cenários incluídos e seus testes
-docs              Plano de implementação e decisões de arquitetura (ADRs)
+apps/web          UI (React, React Flow, Vite, web workers)
+packages/engine   Discrete-event simulation, evaluation and diagnosis
+packages/schema   Zod schema and JSON Schema for scenarios and designs
+scenarios         Bundled scenarios and their tests
+docs              Implementation plan and architecture decision records (ADRs)
 ```
 
-## Documentação
+## Documentation
 
-- [Glossário](GLOSSARY.md): vocabulário do domínio
-- [Plano de implementação](docs/PLAN.md)
-- Decisões de arquitetura: [`docs/adr/`](docs/adr/)
+- [Glossary](GLOSSARY.md): domain vocabulary
+- [Implementation plan](docs/PLAN.md)
+- Architecture decisions: [`docs/adr/`](docs/adr/)
 
-Os custos mostrados no app são pontos abstratos para comparar designs, não valores em dinheiro.
+Costs shown in the app are abstract points for comparing designs, not real money.
