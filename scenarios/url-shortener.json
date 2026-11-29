@@ -1,0 +1,59 @@
+{
+  "id": "url-shortener",
+  "title": "URL Shortener",
+  "description": "People follow short links far more often than they create them, and a few links are very popular. A link goes viral at minute 1 and traffic quintuples; at minute 2 one API instance dies for 30 seconds. Keep redirects fast, nearly every request served, and the bill under control.",
+  "requestClasses": [
+    {
+      "id": "redirect",
+      "share": 0.95,
+      "cacheable": true,
+      "keyPopularity": { "kind": "zipf", "keys": 100000, "skew": 1.1 }
+    },
+    { "id": "create", "share": 0.05, "write": true }
+  ],
+  "availableComponents": ["load-balancer", "service", "cache", "database"],
+  "design": {
+    "components": [
+      { "id": "client", "kind": "client", "params": { "rps": 300 } },
+      { "id": "api", "kind": "service", "params": { "instances": 1, "concurrency": 4, "serviceTime": { "meanMs": 20 } } },
+      { "id": "db", "kind": "database", "params": { "concurrency": 8, "serviceTime": { "meanMs": 10 } } }
+    ],
+    "edges": [
+      { "id": "e1", "from": "client", "to": "api" },
+      { "id": "e2", "from": "api", "to": "db" }
+    ]
+  },
+  "timeline": {
+    "durationMs": 180000,
+    "events": [
+      { "atMs": 60000, "action": { "kind": "set-rate", "rps": 1500 } },
+      {
+        "atMs": 120000,
+        "action": {
+          "kind": "inject-fault",
+          "durationMs": 30000,
+          "fault": { "id": "api-down", "target": "api", "kind": "kill-instances", "count": 1 }
+        }
+      }
+    ]
+  },
+  "objectives": [
+    { "id": "fast-redirects", "kind": "latency-p99", "maxMs": 150, "class": "redirect", "description": "99% of redirects within 150 ms" },
+    { "id": "available", "kind": "availability", "minRatio": 0.99 },
+    { "id": "recovers", "kind": "recovery-time", "faultId": "api-down", "maxMs": 20000 },
+    { "id": "budget", "kind": "cost", "maxPoints": 40 }
+  ],
+  "referenceDesign": {
+    "components": [
+      { "id": "client", "kind": "client", "params": { "rps": 300 } },
+      { "id": "cache", "kind": "cache", "params": { "concurrency": 64, "maxKeys": 20000, "serviceTime": { "meanMs": 1, "sigma": 0.3 } } },
+      { "id": "api", "kind": "service", "params": { "instances": 3, "concurrency": 4, "serviceTime": { "meanMs": 20 } } },
+      { "id": "db", "kind": "database", "params": { "concurrency": 8, "serviceTime": { "meanMs": 10 } } }
+    ],
+    "edges": [
+      { "id": "e1", "from": "client", "to": "cache" },
+      { "id": "e2", "from": "cache", "to": "api" },
+      { "id": "e3", "from": "api", "to": "db" }
+    ]
+  }
+}

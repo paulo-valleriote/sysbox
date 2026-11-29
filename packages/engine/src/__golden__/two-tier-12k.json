@@ -1,0 +1,2276 @@
+{
+ "weight": 1,
+ "snapshot": {
+  "now": 10000,
+  "requests": {
+   "generated": 120262,
+   "completed": 120161,
+   "failed": 0,
+   "inFlight": 101
+  },
+  "window": {
+   "spanMs": 5000,
+   "rps": 12023.8,
+   "errorRate": 0,
+   "latencyMs": {
+    "p50": 5.610594899432726,
+    "p95": 17.53602000976116,
+    "p99": 25.375085390030108
+   }
+  },
+  "components": {
+   "api": {
+    "busy": 76,
+    "servers": 2000,
+    "queueDepth": 0,
+    "queueCapacity": 5000,
+    "arrivals": 120262,
+    "rejected": 0,
+    "served": 120186,
+    "utilization": 0.02991568232161605
+   },
+   "db": {
+    "busy": 25,
+    "servers": 400,
+    "queueDepth": 0,
+    "queueCapacity": 5000,
+    "arrivals": 120186,
+    "rejected": 0,
+    "served": 120161,
+    "utilization": 0.060412872154222814,
+    "staleReads": 0
+   }
+  }
+ },
+ "trace": [
+  {
+   "kind": "hop",
+   "at": 0.08219792592739598,
+   "request": 0,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3.830225193870011,
+   "request": 0,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 4.329216291426661,
+   "request": 0,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 82.04669360617052,
+   "request": 1000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 87.65084571711334,
+   "request": 1000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 88.94977061751047,
+   "request": 1000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 163.16616344767544,
+   "request": 2000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 168.04267631892318,
+   "request": 2000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 169.95121176745042,
+   "request": 2000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 247.861990020771,
+   "request": 3000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 253.1363424390656,
+   "request": 3000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 257.6933532316941,
+   "request": 3000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 333.1450281297373,
+   "request": 4000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 351.32696273334085,
+   "request": 4000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 351.53887863916225,
+   "request": 4000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 416.94844715410477,
+   "request": 5000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 424.6747439178407,
+   "request": 5000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 425.3968381036694,
+   "request": 5000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 499.23199923616255,
+   "request": 6000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 504.54313311338996,
+   "request": 6000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 505.7029002893669,
+   "request": 6000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 579.3290358935304,
+   "request": 7000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 580.9319836798508,
+   "request": 7000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 581.2725004170901,
+   "request": 7000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 661.855871563438,
+   "request": 8000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 675.8124645221825,
+   "request": 8000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 678.2673244159693,
+   "request": 8000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 747.4104645669988,
+   "request": 9000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 752.9908941917329,
+   "request": 9000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 757.9365521496,
+   "request": 9000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 828.6491293256349,
+   "request": 10000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 828.9598774740118,
+   "request": 10000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 829.1988876604532,
+   "request": 10000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 915.9205451279531,
+   "request": 11000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 919.9585826322292,
+   "request": 11000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 920.3490975660978,
+   "request": 11000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 996.8079768717795,
+   "request": 12000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 999.7841002669977,
+   "request": 12000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 1004.4409906916558,
+   "request": 12000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 1079.0636242651271,
+   "request": 13000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 1082.4741837821014,
+   "request": 13000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 1084.2200432771938,
+   "request": 13000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 1160.743001088869,
+   "request": 14000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 1166.2310086180396,
+   "request": 14000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 1171.6832573555043,
+   "request": 14000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 1243.1337968647065,
+   "request": 15000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 1243.835498937225,
+   "request": 15000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 1247.442815409062,
+   "request": 15000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 1330.7501595283545,
+   "request": 16000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 1330.8907613714928,
+   "request": 16000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 1335.3576210141946,
+   "request": 16000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 1411.7569352011724,
+   "request": 17000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 1421.669079016558,
+   "request": 17000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 1425.7584088795538,
+   "request": 17000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 1493.2267934811712,
+   "request": 18000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 1496.4654646341871,
+   "request": 18000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 1498.2318312308432,
+   "request": 18000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 1573.6424984173568,
+   "request": 19000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 1581.3008674001221,
+   "request": 19000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 1582.096824130379,
+   "request": 19000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 1657.1784910342883,
+   "request": 20000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 1663.8106914198318,
+   "request": 20000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 1664.5455731675572,
+   "request": 20000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 1739.3844981769842,
+   "request": 21000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 1739.816571797296,
+   "request": 21000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 1740.434822179136,
+   "request": 21000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 1822.6834107917207,
+   "request": 22000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 1824.1764003778533,
+   "request": 22000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 1830.006462814019,
+   "request": 22000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 1905.7193593386094,
+   "request": 23000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 1910.8665544570968,
+   "request": 23000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 1914.2142621431453,
+   "request": 23000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 1990.8400189372314,
+   "request": 24000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 1991.4991459234539,
+   "request": 24000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 1994.496465737131,
+   "request": 24000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 2077.4187178111856,
+   "request": 25000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 2085.5533442414335,
+   "request": 25000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 2089.6860844998605,
+   "request": 25000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 2161.4317151482805,
+   "request": 26000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 2162.0693852895356,
+   "request": 26000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 2162.340463396398,
+   "request": 26000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 2243.586281933693,
+   "request": 27000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 2246.5823613882517,
+   "request": 27000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 2247.737344598222,
+   "request": 27000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 2327.491393338265,
+   "request": 28000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 2334.282359659386,
+   "request": 28000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 2336.2811664795613,
+   "request": 28000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 2412.199276035829,
+   "request": 29000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 2421.6168231289184,
+   "request": 29000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 2422.554473588845,
+   "request": 29000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 2497.024197651873,
+   "request": 30000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 2517.812287356571,
+   "request": 30000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 2518.0709841167477,
+   "request": 30000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 2580.539025967391,
+   "request": 31000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 2591.458181059172,
+   "request": 31000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 2592.8291191769063,
+   "request": 31000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 2663.975083927088,
+   "request": 32000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 2664.3680352897154,
+   "request": 32000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 2666.763400256068,
+   "request": 32000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 2744.585640484612,
+   "request": 33000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 2755.4223047013247,
+   "request": 33000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 2759.1087440841925,
+   "request": 33000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 2834.9921295581025,
+   "request": 34000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 2837.34561964325,
+   "request": 34000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 2838.0599661656393,
+   "request": 34000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 2916.1743964942852,
+   "request": 35000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 2918.0243265164336,
+   "request": 35000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 2919.853697086822,
+   "request": 35000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 2994.7094481035238,
+   "request": 36000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3005.4024580498203,
+   "request": 36000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 3008.429789590085,
+   "request": 36000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 3074.1829117729862,
+   "request": 37000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3086.4175219309195,
+   "request": 37000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 3087.155099649914,
+   "request": 37000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 3161.1835962184973,
+   "request": 38000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3173.8091049023938,
+   "request": 38000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 3174.7054740752296,
+   "request": 38000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 3243.9246101982358,
+   "request": 39000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3245.007935009257,
+   "request": 39000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 3250.0417581922484,
+   "request": 39000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 3331.8978749249286,
+   "request": 40000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3332.773639573198,
+   "request": 40000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 3334.3532395402644,
+   "request": 40000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 3413.787513813961,
+   "request": 41000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3415.802815107537,
+   "request": 41000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 3419.2988608407118,
+   "request": 41000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 3496.012325726162,
+   "request": 42000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3497.4884077780735,
+   "request": 42000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 3498.061356422572,
+   "request": 42000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 3580.008566476653,
+   "request": 43000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3585.7335157135294,
+   "request": 43000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 3585.8128559353163,
+   "request": 43000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 3659.5270816790585,
+   "request": 44000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3663.11401854804,
+   "request": 44000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 3664.48314653911,
+   "request": 44000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 3742.4237777275084,
+   "request": 45000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3749.5672481829424,
+   "request": 45000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 3758.855608378683,
+   "request": 45000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 3821.2176385636485,
+   "request": 46000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3834.7576193136374,
+   "request": 46000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 3835.444810543204,
+   "request": 46000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 3904.9634790003506,
+   "request": 47000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3906.4589620929705,
+   "request": 47000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 3912.499634305084,
+   "request": 47000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 3985.8288683016035,
+   "request": 48000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 3993.5264455396045,
+   "request": 48000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 3994.9160601650165,
+   "request": 48000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 4068.101624793949,
+   "request": 49000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 4068.3549981256288,
+   "request": 49000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 4071.2629832891685,
+   "request": 49000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 4151.385491504611,
+   "request": 50000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 4154.891253359296,
+   "request": 50000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 4159.906651774965,
+   "request": 50000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 4241.545902093963,
+   "request": 51000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 4242.4173357640175,
+   "request": 51000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 4244.816255943212,
+   "request": 51000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 4321.114985365769,
+   "request": 52000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 4322.672496423841,
+   "request": 52000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 4329.217004656155,
+   "request": 52000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 4405.755786392125,
+   "request": 53000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 4407.30352282761,
+   "request": 53000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 4408.133308656315,
+   "request": 53000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 4489.363197612915,
+   "request": 54000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 4489.925958963048,
+   "request": 54000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 4491.872857484623,
+   "request": 54000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 4573.174272180071,
+   "request": 55000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 4574.964720038639,
+   "request": 55000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 4580.405515799563,
+   "request": 55000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 4658.013612006894,
+   "request": 56000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 4658.866143153308,
+   "request": 56000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 4659.874968593935,
+   "request": 56000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 4742.713307478095,
+   "request": 57000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 4746.409209914767,
+   "request": 57000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 4747.061443350305,
+   "request": 57000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 4822.69012219441,
+   "request": 58000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 4827.0602533497595,
+   "request": 58000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 4830.39206308527,
+   "request": 58000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 4906.297503399666,
+   "request": 59000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 4911.356632197773,
+   "request": 59000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 4912.8997992820505,
+   "request": 59000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 4989.886965036559,
+   "request": 60000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 4990.664854082224,
+   "request": 60000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 4990.692719731846,
+   "request": 60000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 5071.187855813227,
+   "request": 61000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 5083.4344177378425,
+   "request": 61000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 5084.305889102133,
+   "request": 61000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 5154.94321425251,
+   "request": 62000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 5156.459301337054,
+   "request": 62000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 5157.952102295918,
+   "request": 62000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 5237.5135428003505,
+   "request": 63000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 5243.499964351896,
+   "request": 63000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 5249.934337106926,
+   "request": 63000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 5325.494180561034,
+   "request": 64000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 5327.714978046272,
+   "request": 64000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 5331.0274569170515,
+   "request": 64000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 5407.617793472949,
+   "request": 65000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 5421.398087519655,
+   "request": 65000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 5423.830836350669,
+   "request": 65000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 5492.274875251364,
+   "request": 66000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 5493.252841562513,
+   "request": 66000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 5493.660453578395,
+   "request": 66000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 5576.425912981849,
+   "request": 67000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 5577.611105370803,
+   "request": 67000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 5577.810207910625,
+   "request": 67000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 5663.441135256115,
+   "request": 68000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 5666.118136567493,
+   "request": 68000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 5672.1508589043015,
+   "request": 68000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 5748.4057467151115,
+   "request": 69000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 5749.011046262099,
+   "request": 69000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 5749.079674645172,
+   "request": 69000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 5830.4324465976715,
+   "request": 70000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 5843.141111871714,
+   "request": 70000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 5847.347073574231,
+   "request": 70000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 5915.729642272896,
+   "request": 71000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 5919.066462141174,
+   "request": 71000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 5922.214127651937,
+   "request": 71000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 5997.03977576662,
+   "request": 72000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 5997.844056378864,
+   "request": 72000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 5999.35225982361,
+   "request": 72000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 6081.30633953747,
+   "request": 73000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 6081.466107718651,
+   "request": 73000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 6083.414512106992,
+   "request": 73000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 6161.628612953175,
+   "request": 74000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 6161.642935591225,
+   "request": 74000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 6180.488639438361,
+   "request": 74000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 6246.074177139028,
+   "request": 75000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 6252.719322407103,
+   "request": 75000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 6257.214773024356,
+   "request": 75000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 6328.989891278967,
+   "request": 76000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 6330.347966246591,
+   "request": 76000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 6330.685836658936,
+   "request": 76000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 6410.143023557413,
+   "request": 77000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 6410.382760805783,
+   "request": 77000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 6413.700105460056,
+   "request": 77000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 6490.553833375275,
+   "request": 78000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 6494.2988655356,
+   "request": 78000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 6498.414722239838,
+   "request": 78000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 6571.829495798378,
+   "request": 79000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 6579.308634916605,
+   "request": 79000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 6586.959326429585,
+   "request": 79000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 6655.736150519434,
+   "request": 80000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 6662.772821049665,
+   "request": 80000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 6663.765052108972,
+   "request": 80000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 6740.969578045269,
+   "request": 81000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 6743.382738524264,
+   "request": 81000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 6749.513230308905,
+   "request": 81000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 6824.086779426468,
+   "request": 82000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 6829.233509788193,
+   "request": 82000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 6831.2272187772705,
+   "request": 82000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 6909.10844064683,
+   "request": 83000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 6912.399541144567,
+   "request": 83000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 6913.63599307825,
+   "request": 83000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 6988.963612908264,
+   "request": 84000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 6989.947637527515,
+   "request": 84000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 6990.113473277307,
+   "request": 84000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 7071.973899836654,
+   "request": 85000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 7075.253440943642,
+   "request": 85000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 7077.100706222501,
+   "request": 85000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 7157.164082108112,
+   "request": 86000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 7158.831658242339,
+   "request": 86000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 7159.464264473129,
+   "request": 86000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 7236.470582802769,
+   "request": 87000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 7239.010227566042,
+   "request": 87000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 7240.556732533953,
+   "request": 87000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 7318.214417839489,
+   "request": 88000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 7319.8702931170865,
+   "request": 88000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 7322.004359959721,
+   "request": 88000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 7402.325234586051,
+   "request": 89000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 7407.873230098647,
+   "request": 89000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 7414.052372500391,
+   "request": 89000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 7487.8431732176,
+   "request": 90000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 7488.218830052125,
+   "request": 90000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 7489.223190222232,
+   "request": 90000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 7569.95140274519,
+   "request": 91000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 7570.264787732738,
+   "request": 91000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 7571.229557455111,
+   "request": 91000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 7650.089717396706,
+   "request": 92000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 7651.071443660465,
+   "request": 92000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 7658.676059714251,
+   "request": 92000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 7730.910213910495,
+   "request": 93000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 7746.483782007923,
+   "request": 93000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 7746.80739132004,
+   "request": 93000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 7816.268318720384,
+   "request": 94000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 7827.145212552822,
+   "request": 94000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 7827.603198129181,
+   "request": 94000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 7901.228284213343,
+   "request": 95000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 7913.040413064443,
+   "request": 95000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 7914.59086266853,
+   "request": 95000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 7986.150600176213,
+   "request": 96000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 7991.066073122817,
+   "request": 96000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 7994.539017642933,
+   "request": 96000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 8066.878037463022,
+   "request": 97000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 8072.473394361438,
+   "request": 97000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 8073.8283837576755,
+   "request": 97000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 8153.973566182131,
+   "request": 98000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 8155.776856623245,
+   "request": 98000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 8155.935859592978,
+   "request": 98000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 8236.98940860891,
+   "request": 99000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 8241.494102318438,
+   "request": 99000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 8246.173188593877,
+   "request": 99000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 8320.494576441843,
+   "request": 100000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 8323.098352055102,
+   "request": 100000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 8323.512290946313,
+   "request": 100000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 8405.321452580201,
+   "request": 101000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 8413.722978672096,
+   "request": 101000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 8414.697903191503,
+   "request": 101000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 8485.901728534724,
+   "request": 102000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 8487.478060073381,
+   "request": 102000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 8488.028103981158,
+   "request": 102000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 8567.488736983281,
+   "request": 103000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 8567.574304021759,
+   "request": 103000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 8568.307768734088,
+   "request": 103000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 8651.494648072801,
+   "request": 104000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 8661.464565328555,
+   "request": 104000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 8662.705783430376,
+   "request": 104000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 8735.848858602338,
+   "request": 105000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 8742.253065547615,
+   "request": 105000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 8743.338690433346,
+   "request": 105000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 8817.566090912587,
+   "request": 106000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 8832.281320270704,
+   "request": 106000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 8833.449941434355,
+   "request": 106000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 8899.744549394989,
+   "request": 107000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 8901.360583938815,
+   "request": 107000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 8901.523679334598,
+   "request": 107000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 8979.33215953961,
+   "request": 108000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 8983.525594790524,
+   "request": 108000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 8985.037451160173,
+   "request": 108000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 9061.154763760913,
+   "request": 109000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 9063.089033437325,
+   "request": 109000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 9064.874473803806,
+   "request": 109000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 9146.945027921622,
+   "request": 110000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 9147.927028277225,
+   "request": 110000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 9150.440320560945,
+   "request": 110000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 9230.849850246324,
+   "request": 111000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 9243.016736440104,
+   "request": 111000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 9245.146859989189,
+   "request": 111000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 9310.690715682733,
+   "request": 112000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 9316.565221180354,
+   "request": 112000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 9317.343753507414,
+   "request": 112000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 9392.373353836614,
+   "request": 113000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 9401.32738304116,
+   "request": 113000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 9402.872213724337,
+   "request": 113000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 9474.968199399897,
+   "request": 114000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 9477.49233878865,
+   "request": 114000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 9480.554398523172,
+   "request": 114000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 9562.856655476447,
+   "request": 115000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 9567.966302464469,
+   "request": 115000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 9571.732790237578,
+   "request": 115000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 9646.220764761285,
+   "request": 116000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 9648.460338927638,
+   "request": 116000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 9649.991683612821,
+   "request": 116000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 9728.9968384677,
+   "request": 117000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 9733.292583886692,
+   "request": 117000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 9735.486325927142,
+   "request": 117000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 9811.235753593839,
+   "request": 118000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 9815.250159270196,
+   "request": 118000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 9816.969070871672,
+   "request": 118000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 9893.393010929927,
+   "request": 119000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 9896.072663999032,
+   "request": 119000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 9897.07457646893,
+   "request": 119000,
+   "ok": true
+  },
+  {
+   "kind": "hop",
+   "at": 9977.636632163169,
+   "request": 120000,
+   "edge": "e1"
+  },
+  {
+   "kind": "hop",
+   "at": 9984.753219967028,
+   "request": 120000,
+   "edge": "e2"
+  },
+  {
+   "kind": "end",
+   "at": 9986.153279551498,
+   "request": 120000,
+   "ok": true
+  }
+ ],
+ "result": {
+  "durationMs": 10000,
+  "requests": {
+   "generated": 120262,
+   "completed": 120161,
+   "failed": 0,
+   "inFlight": 101
+  },
+  "latencyMs": {
+   "mean": 6.985726125715492,
+   "p50": 5.608911626425652,
+   "p95": 17.52536864460035,
+   "p99": 25.42516201270837
+  },
+  "meanInFlight": 83.99651350492023,
+  "byClass": {
+   "default": {
+    "generated": 120262,
+    "completed": 120161,
+    "failed": 0
+   }
+  },
+  "latencyMsByClass": {
+   "default": {
+    "p50": 5.608911626425652,
+    "p95": 17.52536864460035,
+    "p99": 25.42516201270837
+   }
+  },
+  "components": {
+   "api": {
+    "arrivals": 120262,
+    "rejected": 0,
+    "served": 120186,
+    "utilization": 0.02991568232161605,
+    "meanInSystem": 59.83136464323269,
+    "meanSojournMs": 4.975167700384798,
+    "maxQueueDepth": 0
+   },
+   "db": {
+    "arrivals": 120186,
+    "rejected": 0,
+    "served": 120161,
+    "utilization": 0.060412872154222814,
+    "meanInSystem": 24.165148861689826,
+    "meanSojournMs": 2.0107274226574714,
+    "maxQueueDepth": 0,
+    "staleReads": 0
+   }
+  }
+ }
+}

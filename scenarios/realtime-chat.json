@@ -1,0 +1,290 @@
+{
+  "id": "realtime-chat",
+  "title": "Real-time Chat",
+  "description": "A chat app keeps many people connected. Most requests are tiny presence heartbeats, a quarter are messages that must be stored and pushed to every listener, and a few are joins. At 30 seconds a big community comes online and traffic triples. At 70 seconds the chat servers start failing 30% of the requests they handle for 20 seconds. Keep heartbeats cheap, messages delivered, and the database out of the hot path.",
+  "requestClasses": [
+    {
+      "id": "heartbeat",
+      "share": 0.7,
+      "cacheable": true,
+      "keyPopularity": {
+        "kind": "uniform",
+        "keys": 5000
+      }
+    },
+    {
+      "id": "message",
+      "share": 0.28,
+      "write": true
+    },
+    {
+      "id": "join",
+      "share": 0.02
+    }
+  ],
+  "availableComponents": [
+    "api-gateway",
+    "service",
+    "cache",
+    "database",
+    "queue",
+    "worker",
+    "secrets"
+  ],
+  "design": {
+    "components": [
+      {
+        "id": "client",
+        "kind": "client",
+        "params": {
+          "rps": 2000
+        }
+      },
+      {
+        "id": "chat",
+        "kind": "service",
+        "params": {
+          "instances": 3,
+          "concurrency": 8,
+          "queueCapacity": 300,
+          "serviceTime": {
+            "meanMs": 5
+          }
+        }
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "params": {
+          "concurrency": 16,
+          "queueCapacity": 300,
+          "serviceTime": {
+            "meanMs": 6
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "client",
+        "to": "chat"
+      },
+      {
+        "id": "e2",
+        "from": "chat",
+        "to": "db"
+      }
+    ]
+  },
+  "timeline": {
+    "durationMs": 120000,
+    "events": [
+      {
+        "atMs": 30000,
+        "action": {
+          "kind": "set-rate",
+          "rps": 6000
+        }
+      },
+      {
+        "atMs": 70000,
+        "action": {
+          "kind": "inject-fault",
+          "durationMs": 20000,
+          "fault": {
+            "id": "flaky-chat",
+            "target": "chat",
+            "kind": "error-rate",
+            "ratio": 0.3
+          }
+        }
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "heartbeats-fast",
+      "kind": "latency-p99",
+      "maxMs": 80,
+      "class": "heartbeat",
+      "description": "99% of heartbeats within 80 ms"
+    },
+    {
+      "id": "messages-delivered",
+      "kind": "availability",
+      "minRatio": 0.98,
+      "class": "message",
+      "description": "At least 98% of messages are accepted"
+    },
+    {
+      "id": "recovers",
+      "kind": "recovery-time",
+      "faultId": "flaky-chat",
+      "maxMs": 15000
+    },
+    {
+      "id": "backlog",
+      "kind": "max-queue-depth",
+      "component": "rooms",
+      "max": 5000
+    },
+    {
+      "id": "budget",
+      "kind": "cost",
+      "maxPoints": 135
+    }
+  ],
+  "referenceDesign": {
+    "components": [
+      {
+        "id": "client",
+        "kind": "client",
+        "params": {
+          "rps": 2000
+        }
+      },
+      {
+        "id": "gateway",
+        "kind": "api-gateway",
+        "params": {
+          "instances": 2,
+          "concurrency": 500,
+          "maxConnections": 8000,
+          "rateLimitRps": 8000,
+          "serviceTime": {
+            "meanMs": 2,
+            "sigma": 0.3
+          }
+        }
+      },
+      {
+        "id": "chat",
+        "kind": "service",
+        "params": {
+          "instances": 6,
+          "concurrency": 8,
+          "queueCapacity": 300,
+          "serviceTime": {
+            "meanMs": 5
+          }
+        }
+      },
+      {
+        "id": "presence",
+        "kind": "cache",
+        "params": {
+          "concurrency": 128,
+          "maxKeys": 5000,
+          "serviceTime": {
+            "meanMs": 1,
+            "sigma": 0.3
+          }
+        }
+      },
+      {
+        "id": "rooms",
+        "kind": "queue",
+        "params": {
+          "concurrency": 128,
+          "delivery": "fan-out",
+          "serviceTime": {
+            "meanMs": 2,
+            "sigma": 0.3
+          }
+        }
+      },
+      {
+        "id": "pusher",
+        "kind": "worker",
+        "params": {
+          "instances": 1,
+          "concurrency": 10,
+          "serviceTime": {
+            "meanMs": 5
+          }
+        }
+      },
+      {
+        "id": "history",
+        "kind": "worker",
+        "params": {
+          "instances": 1,
+          "concurrency": 12,
+          "serviceTime": {
+            "meanMs": 5
+          }
+        }
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "params": {
+          "concurrency": 16,
+          "queueCapacity": 300,
+          "serviceTime": {
+            "meanMs": 6
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "client",
+        "to": "gateway",
+        "timeoutMs": 500,
+        "retries": 2
+      },
+      {
+        "id": "e2",
+        "from": "gateway",
+        "to": "chat"
+      },
+      {
+        "id": "e3",
+        "from": "chat",
+        "to": "presence",
+        "classes": [
+          "heartbeat"
+        ]
+      },
+      {
+        "id": "e4",
+        "from": "presence",
+        "to": "db"
+      },
+      {
+        "id": "e5",
+        "from": "chat",
+        "to": "db",
+        "classes": [
+          "join"
+        ]
+      },
+      {
+        "id": "e6",
+        "from": "chat",
+        "to": "rooms",
+        "classes": [
+          "message"
+        ]
+      },
+      {
+        "id": "e7",
+        "from": "rooms",
+        "to": "pusher"
+      },
+      {
+        "id": "e8",
+        "from": "rooms",
+        "to": "history"
+      },
+      {
+        "id": "e9",
+        "from": "history",
+        "to": "db"
+      }
+    ]
+  }
+}

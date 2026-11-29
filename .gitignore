@@ -1,0 +1,16 @@
+node_modules/
+*.tsbuildinfo
+dist/
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+*.pem
+*.key
+
+# Estado local de ferramentas
+**/.impeccable/hook.cache.json
+
+# Logs e cobertura
+*.log
+coverage/

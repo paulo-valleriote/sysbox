@@ -1,0 +1,96 @@
+{
+ "weight": 3,
+ "snapshot": {
+  "now": 5000,
+  "requests": {
+   "generated": 301071,
+   "completed": 300654,
+   "failed": 0,
+   "inFlight": 417
+  },
+  "window": {
+   "spanMs": 5000,
+   "rps": 60130.8,
+   "errorRate": 0,
+   "latencyMs": {
+    "p50": 5.620945430575659,
+    "p95": 17.500556980117835,
+    "p99": 25.59919341581258
+   }
+  },
+  "components": {
+   "api": {
+    "busy": 279,
+    "servers": 2001,
+    "queueDepth": 0,
+    "queueCapacity": 5001,
+    "arrivals": 301071,
+    "rejected": 0,
+    "served": 300792,
+    "utilization": 0.15003003742264037
+   },
+   "db": {
+    "busy": 138,
+    "servers": 399,
+    "queueDepth": 0,
+    "queueCapacity": 5001,
+    "arrivals": 300792,
+    "rejected": 0,
+    "served": 300654,
+    "utilization": 0.3020280276413143,
+    "staleReads": 0
+   }
+  }
+ },
+ "result": {
+  "durationMs": 5000,
+  "requests": {
+   "generated": 301071,
+   "completed": 300654,
+   "failed": 0,
+   "inFlight": 417
+  },
+  "latencyMs": {
+   "mean": 6.989451939034848,
+   "p50": 5.620945430575659,
+   "p95": 17.500556980117835,
+   "p99": 25.59919341581258
+  },
+  "meanInFlight": 420.7192879115812,
+  "byClass": {
+   "default": {
+    "generated": 301071,
+    "completed": 300654,
+    "failed": 0
+   }
+  },
+  "latencyMsByClass": {
+   "default": {
+    "p50": 5.620945430575659,
+    "p95": 17.500556980117835,
+    "p99": 25.59919341581258
+   }
+  },
+  "components": {
+   "api": {
+    "arrivals": 301071,
+    "rejected": 0,
+    "served": 300792,
+    "utilization": 0.15003003742264037,
+    "meanInSystem": 300.21010488270394,
+    "meanSojournMs": 4.985944922966128,
+    "maxQueueDepth": 0
+   },
+   "db": {
+    "arrivals": 300792,
+    "rejected": 0,
+    "served": 300654,
+    "utilization": 0.3020280276413143,
+    "meanInSystem": 120.50918302888363,
+    "meanSojournMs": 2.003274017584802,
+    "maxQueueDepth": 0,
+    "staleReads": 0
+   }
+  }
+ }
+}

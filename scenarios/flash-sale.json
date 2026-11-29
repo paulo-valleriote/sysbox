@@ -1,0 +1,234 @@
+{
+  "id": "flash-sale",
+  "title": "Flash Sale",
+  "description": "A shop starts a flash sale at 20 seconds: traffic jumps sixteen-fold for a minute, and one in five requests is a checkout that must write to the database. Catalog pages are popular and cacheable; orders are not. Survive the spike without turning shoppers away or letting the database drown.",
+  "requestClasses": [
+    {
+      "id": "browse",
+      "share": 0.8,
+      "cacheable": true,
+      "keyPopularity": {
+        "kind": "zipf",
+        "keys": 5000,
+        "skew": 1.2
+      }
+    },
+    {
+      "id": "checkout",
+      "share": 0.2,
+      "write": true
+    }
+  ],
+  "availableComponents": [
+    "waf",
+    "cdn",
+    "api-gateway",
+    "load-balancer",
+    "service",
+    "cache",
+    "database",
+    "queue",
+    "worker"
+  ],
+  "design": {
+    "components": [
+      {
+        "id": "client",
+        "kind": "client",
+        "params": {
+          "rps": 500
+        }
+      },
+      {
+        "id": "api",
+        "kind": "service",
+        "params": {
+          "instances": 2,
+          "concurrency": 8,
+          "queueCapacity": 500,
+          "serviceTime": {
+            "meanMs": 15
+          }
+        }
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "params": {
+          "concurrency": 16,
+          "queueCapacity": 500,
+          "serviceTime": {
+            "meanMs": 8
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "client",
+        "to": "api"
+      },
+      {
+        "id": "e2",
+        "from": "api",
+        "to": "db"
+      }
+    ]
+  },
+  "timeline": {
+    "durationMs": 120000,
+    "events": [
+      {
+        "atMs": 20000,
+        "action": {
+          "kind": "set-rate",
+          "rps": 8000
+        }
+      },
+      {
+        "atMs": 80000,
+        "action": {
+          "kind": "set-rate",
+          "rps": 500
+        }
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "browse-fast",
+      "kind": "latency-p99",
+      "maxMs": 250,
+      "class": "browse",
+      "description": "99% of catalog pages within 250 ms"
+    },
+    {
+      "id": "orders-served",
+      "kind": "availability",
+      "minRatio": 0.97,
+      "class": "checkout",
+      "description": "At least 97% of checkouts succeed"
+    },
+    {
+      "id": "db-calm",
+      "kind": "max-queue-depth",
+      "component": "db",
+      "max": 300,
+      "description": "The database queue never gets deep"
+    },
+    {
+      "id": "budget",
+      "kind": "cost",
+      "maxPoints": 150
+    }
+  ],
+  "referenceDesign": {
+    "components": [
+      {
+        "id": "client",
+        "kind": "client",
+        "params": {
+          "rps": 500
+        }
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "params": {
+          "instances": 1,
+          "concurrency": 1000,
+          "maxKeys": 5000,
+          "serviceTime": {
+            "meanMs": 2,
+            "sigma": 0.3
+          }
+        }
+      },
+      {
+        "id": "api",
+        "kind": "service",
+        "params": {
+          "instances": 6,
+          "concurrency": 8,
+          "queueCapacity": 500,
+          "serviceTime": {
+            "meanMs": 15
+          }
+        }
+      },
+      {
+        "id": "orders",
+        "kind": "queue",
+        "params": {
+          "concurrency": 200,
+          "serviceTime": {
+            "meanMs": 2,
+            "sigma": 0.3
+          },
+          "instances": 1
+        }
+      },
+      {
+        "id": "worker",
+        "kind": "worker",
+        "params": {
+          "instances": 3,
+          "concurrency": 8,
+          "serviceTime": {
+            "meanMs": 8
+          }
+        }
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "params": {
+          "concurrency": 32,
+          "queueCapacity": 500,
+          "serviceTime": {
+            "meanMs": 8
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "client",
+        "to": "cdn"
+      },
+      {
+        "id": "e2",
+        "from": "cdn",
+        "to": "api"
+      },
+      {
+        "id": "e3",
+        "from": "api",
+        "to": "db",
+        "classes": [
+          "browse"
+        ]
+      },
+      {
+        "id": "e4",
+        "from": "api",
+        "to": "orders",
+        "classes": [
+          "checkout"
+        ]
+      },
+      {
+        "id": "e5",
+        "from": "orders",
+        "to": "worker"
+      },
+      {
+        "id": "e6",
+        "from": "worker",
+        "to": "db"
+      }
+    ]
+  }
+}

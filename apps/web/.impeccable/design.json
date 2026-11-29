@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-29T00:21:33.245564Z",
+  "title": "Design System: Sysbox",
+  "extensions": {
+    "colorMeta": {
+      "signal-blue": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "canonical": "#2557d6",
+        "tonalRamp": [
+          "#0f2a6b",
+          "#173f9e",
+          "#2557d6",
+          "#4a74e0",
+          "#6c93ff",
+          "#98b3ff",
+          "#c5d4ff",
+          "#e8eeff"
+        ]
+      },
+      "cool-green": {
+        "role": "secondary",
+        "displayName": "Cool Green",
+        "canonical": "#1e7a48",
+        "tonalRamp": [
+          "#0b3a22",
+          "#145a35",
+          "#1e7a48",
+          "#2f9e60",
+          "#4cc585",
+          "#82dba9",
+          "#b9edd1",
+          "#e6f8ee"
+        ]
+      },
+      "warm-amber": {
+        "role": "secondary",
+        "displayName": "Warm Amber",
+        "canonical": "#d9961a",
+        "tonalRamp": [
+          "#5c3d05",
+          "#8f600b",
+          "#d9961a",
+          "#e8ac3a",
+          "#f0b13a",
+          "#f6cd78",
+          "#fae3b0",
+          "#fff4d6"
+        ]
+      },
+      "hot-red": {
+        "role": "secondary",
+        "displayName": "Hot Red",
+        "canonical": "#c42a2a",
+        "tonalRamp": [
+          "#5a1010",
+          "#8c1d1d",
+          "#c42a2a",
+          "#e04848",
+          "#ff6b6b",
+          "#ff9b9b",
+          "#ffc7c7",
+          "#fde3e3"
+        ]
+      },
+      "bench-paper": {
+        "role": "neutral",
+        "displayName": "Bench Paper",
+        "canonical": "#f6f7f9",
+        "tonalRamp": [
+          "#12151a",
+          "#1b2027",
+          "#323a45",
+          "#5d6673",
+          "#9aa4b2",
+          "#d5dae1",
+          "#f6f7f9",
+          "#ffffff"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1c2128",
+        "tonalRamp": [
+          "#0d1117",
+          "#1c2128",
+          "#323a45",
+          "#5d6673",
+          "#9aa4b2",
+          "#d5dae1",
+          "#e6e9ee",
+          "#f6f7f9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título da Home."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de telas internas."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Seções, cartões, nome do Component."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto base."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Rótulos, dicas, unidades e métricas."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-rest",
+        "value": "0 1px 3px rgb(0 0 0 / 0.12)",
+        "purpose": "Cartões de Component no canvas."
+      },
+      {
+        "name": "popover",
+        "value": "0 4px 16px rgb(0 0 0 / 0.25)",
+        "purpose": "Painel flutuante."
+      },
+      {
+        "name": "dialog",
+        "value": "0 8px 32px rgb(0 0 0 / 0.3)",
+        "purpose": "Diálogos de confirmação."
+      }
+    ],
+    "motion": [
+      {
+        "name": "clock-pulse",
+        "value": "1.2s ease-in-out infinite",
+        "purpose": "Ponto do relógio em execução."
+      },
+      {
+        "name": "reject-flash",
+        "value": "0.6s ease-out forwards",
+        "purpose": "Rejeição de conexão."
+      },
+      {
+        "name": "meter-fill",
+        "value": "width 0.2s",
+        "purpose": "Medidor de carga."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Botão padrão; hover troca a borda para o acento.",
+      "html": "<button class=\"ds-btn\">Salvar</button>",
+      "css": ".ds-btn{background:var(--panel,#fff);color:var(--text,#1c2128);border:1px solid var(--border,#d5dae1);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}.ds-btn:hover{border-color:var(--accent,#2557d6)}.ds-btn:focus-visible{outline:2px solid var(--accent,#2557d6);outline-offset:2px}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal.",
+      "html": "<button class=\"ds-btn-primary\">Evaluate</button>",
+      "css": ".ds-btn-primary{background:var(--accent,#2557d6);color:var(--accent-text,#fff);border:1px solid var(--accent,#2557d6);border-radius:6px;padding:6px 12px;min-width:72px;font:inherit;cursor:pointer}.ds-btn-primary:focus-visible{outline:2px solid var(--accent,#2557d6);outline-offset:2px}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Confirmação destrutiva.",
+      "html": "<button class=\"ds-btn-danger\">Reset</button>",
+      "css": ".ds-btn-danger{background:var(--hot,#c42a2a);color:var(--accent-text,#fff);border:1px solid var(--hot,#c42a2a);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}"
+    },
+    {
+      "name": "Segmented",
+      "kind": "chip",
+      "refersTo": "button",
+      "description": "Grupo de velocidades; selecionado tingido de azul.",
+      "html": "<div class=\"ds-seg\"><button>1x</button><button aria-checked=\"true\">4x</button><button>16x</button></div>",
+      "css": ".ds-seg{display:inline-flex}.ds-seg button{background:var(--panel,#fff);color:var(--text,#1c2128);border:1px solid var(--border,#d5dae1);border-radius:0;margin-left:-1px;padding:6px 10px;min-width:40px;font:inherit}.ds-seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}.ds-seg button:last-child{border-radius:0 6px 6px 0}.ds-seg button[aria-checked=true]{background:color-mix(in srgb,var(--accent,#2557d6) 18%,var(--panel,#fff));border-color:var(--accent,#2557d6);font-weight:600}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo com rótulo 13px.",
+      "html": "<div class=\"ds-field\"><label>Service time</label><input value=\"20\"></div>",
+      "css": ".ds-field{display:grid;gap:3px}.ds-field label{font-size:13px;color:var(--muted,#5d6673)}.ds-field input{background:var(--bg,#f6f7f9);color:var(--text,#1c2128);border:1px solid var(--border,#d5dae1);border-radius:6px;padding:5px 8px;font:inherit}.ds-field input:focus-visible{outline:2px solid var(--accent,#2557d6);outline-offset:2px}"
+    },
+    {
+      "name": "Component Card",
+      "kind": "card",
+      "refersTo": "component-card",
+      "description": "Cartão do canvas com faixa de categoria e medidor.",
+      "html": "<div class=\"ds-cc\"><div class=\"ds-k\">Cache</div><div class=\"ds-n\">Redis</div><div class=\"ds-s\">3 instances</div><div class=\"ds-m\"><span></span></div></div>",
+      "css": ".ds-cc{width:200px;padding:10px 12px;background:var(--panel,#fff);border:1px solid var(--border,#d5dae1);border-left:5px solid #d9961a;border-radius:8px;box-shadow:0 1px 3px rgb(0 0 0/.12);color:var(--text,#1c2128)}.ds-k{font-size:13px;color:var(--muted,#5d6673);text-transform:uppercase;letter-spacing:.05em}.ds-n{font-size:16px;font-weight:600}.ds-s{font-size:13px;color:var(--muted,#5d6673)}.ds-m{height:8px;border-radius:4px;background:var(--bg,#f6f7f9);overflow:hidden;margin-top:6px}.ds-m span{display:block;height:100%;width:62%;background:var(--warm,#d9961a)}"
+    },
+    {
+      "name": "Objective",
+      "kind": "custom",
+      "refersTo": "scenario-card",
+      "description": "Linha de Objective com faixa de resultado.",
+      "html": "<ul class=\"ds-obj\"><li class=\"pass\"><strong>p99 latency</strong><span>182 ms ≤ 300 ms</span></li><li class=\"fail\"><strong>Availability</strong><span>97.1% &lt; 99%</span></li></ul>",
+      "css": ".ds-obj{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}.ds-obj li{display:grid;gap:2px;padding:6px 8px;border:1px solid var(--border,#d5dae1);border-left-width:4px;border-radius:6px;color:var(--text,#1c2128)}.ds-obj li.pass{border-left-color:var(--cool,#1e7a48)}.ds-obj li.fail{border-left-color:var(--hot,#c42a2a)}.ds-obj li.pass strong{color:var(--cool,#1e7a48)}.ds-obj li.fail strong{color:var(--hot,#c42a2a)}.ds-obj span{color:var(--muted,#5d6673);font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Timeline",
+      "kind": "custom",
+      "refersTo": "scenario-card",
+      "description": "Trilho de progresso da Timeline com eventos.",
+      "html": "<div class=\"ds-tl\"><div class=\"ds-tr\"><i></i></div></div>",
+      "css": ".ds-tr{position:relative;height:8px;border-radius:4px;background:var(--border,#d5dae1);width:240px}.ds-tr i{position:absolute;inset:0 auto 0 0;width:45%;border-radius:4px;background:var(--accent,#2557d6)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lab Bench",
+    "overview": "Sysbox é uma bancada de experimento: o canvas é a mesa, os Components são instrumentos e a interface recua para que o aprendiz manipule e observe. A cor não decora: verde, âmbar e vermelho significam folga, pressão e falha; o azul significa controle.",
+    "keyCharacteristics": [
+      "Cor = estado ou controle, nunca ornamento.",
+      "Densidade alta: 13px, números tabulares.",
+      "Profundidade tonal e linhas de 1px; sombra só em flutuantes.",
+      "Identidade do Component pela faixa lateral de 5px.",
+      "Movimento só quando informa."
+    ],
+    "rules": [
+      {
+        "name": "The State-Only Color Rule",
+        "body": "Verde, âmbar e vermelho aparecem só para dizer algo sobre o estado da simulação.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Control Blue Rule",
+        "body": "Há um único azul de controle por tema; novos acentos não entram.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stripe Is Identity Rule",
+        "body": "A categoria de um Component se lê na faixa lateral; não pintar o cartão inteiro.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Todo número que muda ao vivo usa tabular-nums.",
+        "section": "typography"
+      },
+      {
+        "name": "The 13px Floor Rule",
+        "body": "Nada abaixo de 13px, exceto o glifo do ícone de informação.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Panels Rule",
+        "body": "Barras e painéis nunca têm sombra; só objetos arrastáveis e camadas flutuantes.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar variáveis e testar ambos os temas.",
+      "Do dar a todo estado uma segunda pista além da cor.",
+      "Do manter 13px como mínimo e tabular-nums em números vivos.",
+      "Do usar o vocabulário do GLOSSARY.md nos rótulos.",
+      "Do respeitar prefers-reduced-motion."
+    ],
+    "donts": [
+      "Don't usar verde/âmbar/vermelho como cor de categoria.",
+      "Don't pôr sombra em barras e painéis.",
+      "Don't adicionar um segundo acento além do Signal Blue.",
+      "Don't pintar o cartão inteiro com a cor do Component.",
+      "Don't usar textos abaixo de 13px nem famílias tipográficas extras."
+    ]
+  }
+}

@@ -1,0 +1,4154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "requestClasses": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "share": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          },
+          "sizeKb": {
+            "default": 1,
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "cacheable": {
+            "default": false,
+            "type": "boolean"
+          },
+          "write": {
+            "default": false,
+            "type": "boolean"
+          },
+          "keyPopularity": {
+            "default": {
+              "kind": "uniform",
+              "keys": 1000
+            },
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "uniform"
+                  },
+                  "keys": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "kind",
+                  "keys"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "zipf"
+                  },
+                  "keys": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "skew": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "kind",
+                  "keys",
+                  "skew"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "share"
+        ]
+      }
+    },
+    "availableComponents": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "client",
+          "load-balancer",
+          "service",
+          "cache",
+          "database",
+          "queue",
+          "worker",
+          "cdn",
+          "waf",
+          "api-gateway",
+          "object-storage",
+          "external-api",
+          "search",
+          "secrets",
+          "serverless-function"
+        ]
+      }
+    },
+    "design": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "components": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "client"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "rps": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      }
+                    },
+                    "required": [
+                      "rps"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "load-balancer"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "service"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "cache"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "maxKeys": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "ttlMs": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "database"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "readReplicas": {
+                        "default": 0,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "replicaLagMs": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "queue"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "maxMessages": {
+                        "default": 100000,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "delivery": {
+                        "default": "pull",
+                        "type": "string",
+                        "enum": [
+                          "pull",
+                          "push",
+                          "fan-out"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "worker"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "cdn"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "maxKeys": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "ttlMs": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "waf"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "rateLimitRps": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "api-gateway"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "rateLimitRps": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "object-storage"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "external-api"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "rateLimitRps": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "search"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "secrets"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "serverless-function"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "coldStartMs": {
+                        "default": 300,
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "idleMs": {
+                        "default": 60000,
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              }
+            ]
+          }
+        },
+        "edges": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "timeoutMs": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "retries": {
+                "default": 0,
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "breaker": {
+                "type": "object",
+                "properties": {
+                  "failureRatio": {
+                    "default": 0.5,
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  },
+                  "minRequests": {
+                    "default": 20,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "openMs": {
+                    "default": 10000,
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              },
+              "classes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "id",
+              "from",
+              "to"
+            ]
+          }
+        }
+      }
+    },
+    "timeline": {
+      "type": "object",
+      "properties": {
+        "durationMs": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "events": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "atMs": {
+                "type": "number",
+                "minimum": 0
+              },
+              "action": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "set-rate"
+                      },
+                      "rps": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "client": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "rps"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "inject-fault"
+                      },
+                      "fault": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "target": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "kind": {
+                                "type": "string",
+                                "const": "kill-instances"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "target",
+                              "kind",
+                              "count"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "target": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "kind": {
+                                "type": "string",
+                                "const": "slow-down"
+                              },
+                              "factor": {
+                                "type": "number",
+                                "exclusiveMinimum": 1
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "target",
+                              "kind",
+                              "factor"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "target": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "kind": {
+                                "type": "string",
+                                "const": "error-rate"
+                              },
+                              "ratio": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "maximum": 1
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "target",
+                              "kind",
+                              "ratio"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "target": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "kind": {
+                                "type": "string",
+                                "const": "network-latency"
+                              },
+                              "addedMs": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "lossRatio": {
+                                "default": 0,
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "target",
+                              "kind",
+                              "addedMs"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "target": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "kind": {
+                                "type": "string",
+                                "const": "partition"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "target",
+                              "kind"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "target": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "kind": {
+                                "type": "string",
+                                "const": "saturate"
+                              },
+                              "ratio": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "exclusiveMaximum": 1
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "target",
+                              "kind",
+                              "ratio"
+                            ]
+                          }
+                        ]
+                      },
+                      "durationMs": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "fault"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "atMs",
+              "action"
+            ]
+          }
+        }
+      },
+      "required": [
+        "durationMs"
+      ]
+    },
+    "objectives": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "class": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "const": "latency-p50"
+              },
+              "maxMs": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "maxMs"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "class": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "const": "latency-p95"
+              },
+              "maxMs": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "maxMs"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "class": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "const": "latency-p99"
+              },
+              "maxMs": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "maxMs"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "class": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "const": "availability"
+              },
+              "minRatio": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "minRatio"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "class": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "const": "throughput"
+              },
+              "minRps": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "minRps"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "class": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "const": "error-rate"
+              },
+              "maxRatio": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "maxRatio"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "class": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "const": "cost"
+              },
+              "maxPoints": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "maxPoints"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "class": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "const": "max-queue-depth"
+              },
+              "component": {
+                "type": "string",
+                "minLength": 1
+              },
+              "max": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "component",
+              "max"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "class": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "const": "recovery-time"
+              },
+              "faultId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "maxMs": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "faultId",
+              "maxMs"
+            ]
+          }
+        ]
+      }
+    },
+    "referenceDesign": {
+      "type": "object",
+      "properties": {
+        "components": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "client"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "rps": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      }
+                    },
+                    "required": [
+                      "rps"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "load-balancer"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "service"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "cache"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "maxKeys": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "ttlMs": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "database"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "readReplicas": {
+                        "default": 0,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "replicaLagMs": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "queue"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "maxMessages": {
+                        "default": 100000,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "delivery": {
+                        "default": "pull",
+                        "type": "string",
+                        "enum": [
+                          "pull",
+                          "push",
+                          "fan-out"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "worker"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "cdn"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "maxKeys": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "ttlMs": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "waf"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "rateLimitRps": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "api-gateway"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "rateLimitRps": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "object-storage"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "external-api"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "rateLimitRps": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "search"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "secrets"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "serverless-function"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "instances": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "concurrency": {
+                        "default": 1,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "queueCapacity": {
+                        "default": 1000,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceTime": {
+                        "type": "object",
+                        "properties": {
+                          "meanMs": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "distribution": {
+                            "default": "lognormal",
+                            "type": "string",
+                            "enum": [
+                              "lognormal",
+                              "exponential"
+                            ]
+                          },
+                          "sigma": {
+                            "default": 0.5,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "meanMs"
+                        ]
+                      },
+                      "shedQueueRatio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "autoscale": {
+                        "type": "object",
+                        "properties": {
+                          "minInstances": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "maxInstances": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "targetUtilization": {
+                            "default": 0.6,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "cooldownMs": {
+                            "default": 30000,
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "maxInstances"
+                        ]
+                      },
+                      "maxConnections": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "coldStartMs": {
+                        "default": 300,
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "idleMs": {
+                        "default": 60000,
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "serviceTime"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "params"
+                ]
+              }
+            ]
+          }
+        },
+        "edges": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "timeoutMs": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "retries": {
+                "default": 0,
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "breaker": {
+                "type": "object",
+                "properties": {
+                  "failureRatio": {
+                    "default": 0.5,
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  },
+                  "minRequests": {
+                    "default": 20,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "openMs": {
+                    "default": 10000,
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              },
+              "classes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "id",
+              "from",
+              "to"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "description",
+    "requestClasses",
+    "availableComponents",
+    "timeline",
+    "objectives"
+  ]
+}

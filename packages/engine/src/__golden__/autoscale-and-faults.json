@@ -1,0 +1,138 @@
+{
+ "checkpoints": [
+  {
+   "now": 20000,
+   "requests": {
+    "generated": 8048,
+    "completed": 5502,
+    "failed": 2542,
+    "inFlight": 4
+   },
+   "window": {
+    "spanMs": 5000,
+    "rps": 415.4,
+    "errorRate": 0,
+    "latencyMs": {
+     "p50": 7.9030992805128335,
+     "p95": 35.86461527596475,
+     "p99": 66.17475701454896
+    }
+   },
+   "components": {
+    "api": {
+     "busy": 4,
+     "servers": 8,
+     "queueDepth": 0,
+     "queueCapacity": 50,
+     "arrivals": 8048,
+     "rejected": 2542,
+     "served": 5502,
+     "utilization": 0.8016369189524334
+    }
+   }
+  },
+  {
+   "now": 40000,
+   "requests": {
+    "generated": 20123,
+    "completed": 13942,
+    "failed": 6176,
+    "inFlight": 5
+   },
+   "window": {
+    "spanMs": 5000,
+    "rps": 608.1999999999999,
+    "errorRate": 0.3035185794146662,
+    "latencyMs": {
+     "p50": 7.278443397386582,
+     "p95": 30.32452644465957,
+     "p99": 46.82446470826835
+    }
+   },
+   "components": {
+    "api": {
+     "busy": 5,
+     "servers": 10,
+     "queueDepth": 0,
+     "queueCapacity": 50,
+     "arrivals": 20123,
+     "rejected": 2542,
+     "served": 17576,
+     "utilization": 0.6780646055382971
+    }
+   }
+  },
+  {
+   "now": 60000,
+   "requests": {
+    "generated": 32107,
+    "completed": 25924,
+    "failed": 6176,
+    "inFlight": 7
+   },
+   "window": {
+    "spanMs": 5000,
+    "rps": 608.6,
+    "errorRate": 0,
+    "latencyMs": {
+     "p50": 7.50859018148185,
+     "p95": 30.791966350210714,
+     "p99": 46.12494811730721
+    }
+   },
+   "components": {
+    "api": {
+     "busy": 7,
+     "servers": 10,
+     "queueDepth": 0,
+     "queueCapacity": 50,
+     "arrivals": 32107,
+     "rejected": 2542,
+     "served": 29558,
+     "utilization": 0.644381044877561
+    }
+   }
+  }
+ ],
+ "result": {
+  "durationMs": 60000,
+  "requests": {
+   "generated": 32107,
+   "completed": 25924,
+   "failed": 6176,
+   "inFlight": 7
+  },
+  "latencyMs": {
+   "mean": 34.93030953213138,
+   "p50": 9.107782417821,
+   "p95": 218.4123462941452,
+   "p99": 499.5533906094149
+  },
+  "meanInFlight": 15.727252558083682,
+  "byClass": {
+   "default": {
+    "generated": 32107,
+    "completed": 25924,
+    "failed": 6176
+   }
+  },
+  "latencyMsByClass": {
+   "default": {
+    "p50": 9.107782417821,
+    "p95": 218.4123462941452,
+    "p99": 499.5533906094149
+   }
+  },
+  "components": {
+   "api": {
+    "arrivals": 32107,
+    "rejected": 2542,
+    "served": 29558,
+    "utilization": 0.644381044877561,
+    "meanInSystem": 15.727252558083691,
+    "meanSojournMs": 31.921798394115967,
+    "maxQueueDepth": 50
+   }
+  }
+ }
+}

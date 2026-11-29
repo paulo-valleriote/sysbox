@@ -1,0 +1,275 @@
+{
+  "id": "upload-pipeline",
+  "title": "Upload Pipeline",
+  "description": "A photo app lets people upload pictures and view them. Every upload must be scanned by a third-party service (it allows 300 calls per second) and stored; viewing is read-heavy and popular photos repeat. Traffic triples at 30 seconds, and the storage layer slows down badly at 70. Keep uploads accepted and viewing fast, without hammering the scanner.",
+  "requestClasses": [
+    {
+      "id": "view",
+      "share": 0.7,
+      "sizeKb": 300,
+      "cacheable": true,
+      "keyPopularity": {
+        "kind": "zipf",
+        "keys": 2000,
+        "skew": 1.2
+      }
+    },
+    {
+      "id": "upload",
+      "share": 0.3,
+      "sizeKb": 4096,
+      "write": true
+    }
+  ],
+  "availableComponents": [
+    "cdn",
+    "api-gateway",
+    "service",
+    "queue",
+    "worker",
+    "serverless-function",
+    "object-storage",
+    "external-api",
+    "cache"
+  ],
+  "design": {
+    "components": [
+      {
+        "id": "client",
+        "kind": "client",
+        "params": {
+          "rps": 400
+        }
+      },
+      {
+        "id": "api",
+        "kind": "service",
+        "params": {
+          "instances": 2,
+          "concurrency": 8,
+          "queueCapacity": 200,
+          "serviceTime": {
+            "meanMs": 20
+          }
+        }
+      },
+      {
+        "id": "scanner",
+        "kind": "external-api",
+        "params": {
+          "concurrency": 40,
+          "queueCapacity": 100,
+          "serviceTime": {
+            "meanMs": 100
+          },
+          "rateLimitRps": 300
+        }
+      },
+      {
+        "id": "storage",
+        "kind": "object-storage",
+        "params": {
+          "concurrency": 40,
+          "queueCapacity": 200,
+          "serviceTime": {
+            "meanMs": 120
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "client",
+        "to": "api"
+      },
+      {
+        "id": "e2",
+        "from": "api",
+        "to": "scanner"
+      },
+      {
+        "id": "e3",
+        "from": "scanner",
+        "to": "storage"
+      }
+    ]
+  },
+  "timeline": {
+    "durationMs": 120000,
+    "events": [
+      {
+        "atMs": 30000,
+        "action": {
+          "kind": "set-rate",
+          "rps": 1200
+        }
+      },
+      {
+        "atMs": 70000,
+        "action": {
+          "kind": "inject-fault",
+          "durationMs": 20000,
+          "fault": {
+            "id": "storage-slow",
+            "target": "storage",
+            "kind": "slow-down",
+            "factor": 4
+          }
+        }
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "views-fast",
+      "kind": "latency-p99",
+      "maxMs": 300,
+      "class": "view",
+      "description": "99% of views within 300 ms"
+    },
+    {
+      "id": "uploads-accepted",
+      "kind": "availability",
+      "minRatio": 0.98,
+      "class": "upload",
+      "description": "At least 98% of uploads are accepted"
+    },
+    {
+      "id": "backlog",
+      "kind": "max-queue-depth",
+      "component": "jobs",
+      "max": 12000,
+      "description": "The upload backlog stays bounded"
+    },
+    {
+      "id": "budget",
+      "kind": "cost",
+      "maxPoints": 90
+    }
+  ],
+  "referenceDesign": {
+    "components": [
+      {
+        "id": "client",
+        "kind": "client",
+        "params": {
+          "rps": 400
+        }
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "params": {
+          "instances": 1,
+          "concurrency": 1000,
+          "maxKeys": 2000,
+          "serviceTime": {
+            "meanMs": 2,
+            "sigma": 0.3
+          }
+        }
+      },
+      {
+        "id": "api",
+        "kind": "service",
+        "params": {
+          "instances": 4,
+          "concurrency": 8,
+          "queueCapacity": 200,
+          "serviceTime": {
+            "meanMs": 20
+          }
+        }
+      },
+      {
+        "id": "jobs",
+        "kind": "queue",
+        "params": {
+          "concurrency": 100,
+          "serviceTime": {
+            "meanMs": 2,
+            "sigma": 0.3
+          }
+        }
+      },
+      {
+        "id": "scan-worker",
+        "kind": "worker",
+        "params": {
+          "instances": 1,
+          "concurrency": 5,
+          "serviceTime": {
+            "meanMs": 20
+          }
+        }
+      },
+      {
+        "id": "scanner",
+        "kind": "external-api",
+        "params": {
+          "concurrency": 40,
+          "queueCapacity": 100,
+          "serviceTime": {
+            "meanMs": 100
+          },
+          "rateLimitRps": 300
+        }
+      },
+      {
+        "id": "storage",
+        "kind": "object-storage",
+        "params": {
+          "concurrency": 80,
+          "queueCapacity": 500,
+          "serviceTime": {
+            "meanMs": 120
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "client",
+        "to": "cdn"
+      },
+      {
+        "id": "e2",
+        "from": "cdn",
+        "to": "api"
+      },
+      {
+        "id": "e3",
+        "from": "api",
+        "to": "storage",
+        "classes": [
+          "view"
+        ]
+      },
+      {
+        "id": "e4",
+        "from": "api",
+        "to": "jobs",
+        "classes": [
+          "upload"
+        ]
+      },
+      {
+        "id": "e5",
+        "from": "jobs",
+        "to": "scan-worker"
+      },
+      {
+        "id": "e6",
+        "from": "scan-worker",
+        "to": "scanner"
+      },
+      {
+        "id": "e7",
+        "from": "scanner",
+        "to": "storage"
+      }
+    ]
+  }
+}

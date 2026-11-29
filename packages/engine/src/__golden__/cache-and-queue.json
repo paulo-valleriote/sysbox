@@ -1,0 +1,126 @@
+{
+ "snapshot": {
+  "now": 30000,
+  "requests": {
+   "generated": 24194,
+   "completed": 24193,
+   "failed": 0,
+   "inFlight": 1
+  },
+  "window": {
+   "spanMs": 5000,
+   "rps": 800.4,
+   "errorRate": 0,
+   "latencyMs": {
+    "p50": 0.8808664160751505,
+    "p95": 3.4998201577072905,
+    "p99": 5.806945303942484
+   }
+  },
+  "components": {
+   "cache": {
+    "busy": 1,
+    "servers": 8,
+    "queueDepth": 0,
+    "queueCapacity": 1000,
+    "arrivals": 24194,
+    "rejected": 0,
+    "served": 24193,
+    "utilization": 0.10112903899600925,
+    "hits": 19210,
+    "misses": 102
+   },
+   "queue": {
+    "busy": 0,
+    "servers": 8,
+    "queueDepth": 0,
+    "queueCapacity": 100200,
+    "arrivals": 4983,
+    "rejected": 0,
+    "served": 4983,
+    "utilization": 0.02046436567517153
+   },
+   "worker": {
+    "busy": 4,
+    "servers": 16,
+    "queueDepth": 0,
+    "queueCapacity": 1000,
+    "arrivals": 4983,
+    "rejected": 0,
+    "served": 4979,
+    "utilization": 0.20916826939828498
+   }
+  }
+ },
+ "result": {
+  "durationMs": 30000,
+  "requests": {
+   "generated": 24194,
+   "completed": 24193,
+   "failed": 0,
+   "inFlight": 1
+  },
+  "latencyMs": {
+   "mean": 1.2061993258147485,
+   "p50": 0.8599263086589417,
+   "p95": 3.538030305709981,
+   "p99": 5.446773945373025
+  },
+  "meanInFlight": 0.9727472373694463,
+  "byClass": {
+   "read": {
+    "generated": 19313,
+    "completed": 19312,
+    "failed": 0
+   },
+   "write": {
+    "generated": 4881,
+    "completed": 4881,
+    "failed": 0
+   }
+  },
+  "latencyMsByClass": {
+   "read": {
+    "p50": 0.7018505986088712,
+    "p95": 3.0207392146512575,
+    "p99": 4.64364052171004
+   },
+   "write": {
+    "p50": 1.6485987882260815,
+    "p95": 4.916589544656745,
+    "p99": 6.757522410853198
+   }
+  },
+  "components": {
+   "cache": {
+    "arrivals": 24194,
+    "rejected": 0,
+    "served": 24193,
+    "utilization": 0.10112903899600925,
+    "meanInSystem": 0.809032311968074,
+    "meanSojournMs": 1.0031882167319102,
+    "maxQueueDepth": 0,
+    "hits": 19210,
+    "misses": 102
+   },
+   "queue": {
+    "arrivals": 4983,
+    "rejected": 0,
+    "served": 4983,
+    "utilization": 0.02046436567517153,
+    "meanInSystem": 0.16371492540137225,
+    "meanSojournMs": 0.9856407308932705,
+    "maxQueueDepth": 1
+   },
+   "worker": {
+    "arrivals": 4983,
+    "rejected": 0,
+    "served": 4979,
+    "utilization": 0.20916826939828498,
+    "meanInSystem": 3.3466923103725597,
+    "meanSojournMs": 20.15662250762055,
+    "maxQueueDepth": 0
+   }
+  }
+ }
+}
