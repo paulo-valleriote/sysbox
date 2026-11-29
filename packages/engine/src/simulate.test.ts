@@ -59,7 +59,7 @@ describe("simulate", () => {
 
     /** client --> sync Queue --> service: the Queue is where requests wait, so the service sees M/M/c. */
     function behindQueue(opts: Parameters<typeof singleService>[0]): DesignInput {
-      const { components, edges } = singleService(opts);
+      const { components = [], edges } = singleService(opts);
       return {
         components: [
           components[0]!,

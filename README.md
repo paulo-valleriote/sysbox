@@ -9,7 +9,7 @@ No backend, no accounts, no telemetry and no network calls at runtime.
 - **Playground:** a free canvas where simulated time can be sped up or paused and traffic is adjusted live. Nothing passes or fails.
 - **Scenarios:** a problem statement, a weak starting design and measurable objectives (p99 latency, availability, cost and more). A deterministic timeline applies spikes and failures, and the diagnosis shows which component became the bottleneck.
 - **Create scenario:** the app generates a prompt to use with any LLM; the response you paste back is validated and becomes a scenario.
-- **Components:** Load Balancer, Service, Cache, Database (with read replicas), Queue, Worker, CDN, WAF, API Gateway, Object Storage, External API, Search, Secrets and Serverless Function.
+- **Components:** Load Balancer, Service, Cache, Database (with read replicas), Queue, API Gateway, Object Storage and Serverless Function.
 - English and Portuguese (pt-BR) interface, light and dark themes, autosave to IndexedDB, design export/import as JSON and copy as Mermaid.
 
 ### Bundled scenarios
