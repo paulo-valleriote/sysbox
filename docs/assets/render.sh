@@ -17,4 +17,4 @@ shot() { # name width height
   [ -s "$1.png" ] || { echo "Render failed: $1.png" >&2; exit 1; }
 }
 shot banner 1280 365
-shot hld 1200 520
+shot hld 1200 590
