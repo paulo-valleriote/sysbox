@@ -1,5 +1,7 @@
 # Sysbox
 
+<p align="center"><img src="docs/assets/banner.png" alt="Sysbox, a project by Paulo Valleriote: build a system design, run traffic through it and see where it breaks. TypeScript, React, React Flow, Web Workers, IndexedDB." width="100%"></p>
+
 [![Deploy](https://img.shields.io/github/actions/workflow/status/paulo-valleriote/sysbox/deploy.yml?branch=main&style=flat-square&label=deploy&labelColor=1B2632)](https://github.com/paulo-valleriote/sysbox/actions/workflows/deploy.yml)
 ![TypeScript](https://img.shields.io/badge/language-TypeScript-3178C6?style=flat-square&labelColor=1B2632)
 ![React 19](https://img.shields.io/badge/ui-React_19-087EA4?style=flat-square&labelColor=1B2632)
@@ -8,6 +10,10 @@
 **A system design simulator in the browser, for people studying system design and preparing for interviews.** You assemble components on a canvas, run traffic through them and see where the design holds or breaks, and why.
 
 **Live demo:** [sysbox.paulovalleriote.io](https://sysbox.paulovalleriote.io/)
+
+<p align="center"><img src="docs/assets/hld.png" alt="High-level design: in your browser, the React app sends your design to web workers, which run the discrete-event engine and return metrics. The Playground design is saved in IndexedDB. You copy a prompt to your own LLM and paste the response back to create a scenario." width="100%"></p>
+
+<p align="center"><sub>A simplified view. The decisions behind it are in <a href="#architecture">Architecture</a>.</sub></p>
 
 ![URL Shortener scenario after evaluation: 3 of 4 objectives met, the api service marked as the bottleneck, with suggested ways to relieve it](docs/assets/evaluation.jpg)
 
@@ -57,16 +63,6 @@ In the Playground, the File menu exports and imports a design as JSON and copies
 | `Esc` | Cancel the connection or deselect |
 
 ## Architecture
-
-```mermaid
-flowchart LR
-  ui["apps/web<br/>React + React Flow"] -->|design| workers["Web workers"]
-  workers --> engine["packages/engine<br/>discrete-event simulation"]
-  engine -->|metrics and diagnosis| ui
-  schema["packages/schema<br/>Zod"] -.->|validates| ui
-  scenarios["scenarios/*.json"] --> ui
-  ui <-->|Playground autosave| db[("IndexedDB")]
-```
 
 | Concern | How | Why |
 | --- | --- | --- |

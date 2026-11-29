@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"></head><body>
+<div style="width:1200px;height:520px;position:relative">
+  <div class="abs" style="left:290px;top:30px;width:880px;height:460px;border:2px dashed var(--border);border-radius:8px;background:var(--stage)"></div>
+  <div class="abs" style="left:312px;top:48px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted)">YOUR BROWSER</div>
+  <svg width="1200" height="520"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="#7b8594"/></marker></defs>
+    <path d="M190 170H340" marker-end="url(#a)"/><text x="222" y="158">edit and run</text>
+    <path d="M520 150H620" marker-end="url(#a)"/><text x="547" y="138">design</text>
+    <path d="M620 190H522" marker-end="url(#a)"/><text x="545" y="213">metrics</text>
+    <path d="M800 170H920" marker-end="url(#a)"/><text x="846" y="158">runs</text>
+    <path d="M430 220V338" marker-end="url(#a)" marker-start="url(#a)"/><text x="444" y="284">Playground autosave</text>
+    <path d="M115 222V338" marker-end="url(#a)" marker-start="url(#a)"/><text x="130" y="285">copy and paste</text>
+  </svg>
+  <div class="node gate" style="left:40px;top:120px;width:150px;height:100px"><b>You</b></div>
+  <div class="node" style="left:40px;top:340px;width:150px;height:100px;border-style:dashed"><b>Your LLM</b><span>writes scenarios</span></div>
+  <div class="node" style="left:340px;top:120px;width:180px;height:100px"><b>React app</b><span>canvas with React Flow</span></div>
+  <div class="node" style="left:620px;top:120px;width:180px;height:100px"><b>Web workers</b><span>off the UI thread</span></div>
+  <div class="node" style="left:920px;top:120px;width:210px;height:100px;border-color:var(--accent)"><b>Engine</b><span>discrete-event simulation</span></div>
+  <div class="node cylinder" style="left:340px;top:340px;width:180px;height:100px;padding-top:12px"><b>IndexedDB</b><span>Playground design</span></div>
+</div>
+</body></html>
